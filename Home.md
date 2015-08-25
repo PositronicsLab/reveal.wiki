@@ -117,8 +117,17 @@ Make sure to install the mongo driver on the system the server is installed to. 
     `sudo scons --full --use-system-boost --prefix=/opt/mongo --sharedclient install-mongoclient`  
 Note: The note on the prefix in the Database section applies here as well.  
 
-## Client and Server Installation  
-Make and install Reveal (full system) by navigating to the top level Reveal repository directory through the console and issue the following commands: 
+## Full Installation  
+For a full installation clone the reveal, reveal_sims, and reveal_packages repositories on your local system.  The build products from reveal will be installed to the system while reveal_sims and reveal_packages will be utilized on the system in the location specified by the environment**TODO link** and will therefore require appropriate access rights.  Your home directory is a recommended location for these repositories and is used in in all following examples.
+
+To clone, use the following commands:
+```
+git clone https://github.com/PositronicsLab/reveal.git
+git clone https://github.com/PositronicsLab/reveal_sims.git
+git clone https://github.com/PositronicsLab/reveal_packages.git
+```
+
+To install the core reveal system and applications from the console, navigate to the reveal directory, create a build directory in the directory, change to the build directory, and use cmake and make to build and install the system.  The following commands demonstrate making and installing from the reveal directory:
 ```
 #!console
 mkdir build
@@ -128,8 +137,6 @@ make
 sudo make install
 ```
 Note: The Reveal build system will allow a choice to install client only, server only, or the full system.  By default, the full system is built and installed.  To limit an installation, disable either INSTALL_REVEAL_SERVER or INSTALL_REVEAL_CLIENT in the cmake configuration.  
-
-Before running reveal, you must first set up the database, so first refer to the [Data Service Installation](#markdown-header-data-service-installation) documentation.  Once the data service is ready, refer to [Seeding Example Data](#markdown-header-seeding-example-data) for generating an initial data set and running the reveal system itself.  
 
 ## 'Review' Visualization Installation  
 Refer to the [Reveal Site Wiki](https://bitbucket.org/jrtaylor/reveal_site/wiki/Home) for installation instructions on installing and running the Visualization service.  
@@ -175,10 +182,15 @@ REVEAL_ANALYZER_PORT
 ```
 
 ## Database  
-A configuration application has been provided that will automatically set up the reveal database assuming that the MongoDB service is running on the local system.  This application will delete any existing Reveal database and will then build a new database with an appropriate schema.  Once Reveal has been successfully built and installed, at the command line source the setup.sh file and execute the following command.
+Before running the Reveal server, you must first set up the database, so first refer to the [Data Service Installation](#markdown-header-data-service-installation) documentation for installation and configuration information on the backend service.  
+
+A utility has been provided that will automatically set up the Reveal database assuming that the backend service is running on the local system.  This utility will delete any existing Reveal database and will then build a new database with a compatible schema.  It can be used to purge an existing database if necessary.  Once Reveal has been successfully installed, at the command line source the setup.sh file and execute the following command:
 ```
-reveal_configure_db
+reveal_db_config
 ```
+The utility will issue a series of commands that will individually report 'OK' and will overall report 'Success' if the the database is ready for use.
+
+Once the data service is ready, refer to [Seeding Example Data](#markdown-header-seeding-example-data) for generating an initial data set.  
 
 -------------
 # Seeding Example Data
