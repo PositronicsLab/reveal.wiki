@@ -59,18 +59,18 @@ Reveal is maintained in four separate repositories whose contents work in conjun
   - reveal_analytics  
 
 ## Dependencies  
--reveal_messages  
---protobuf 2.4.1 (default version for Ubuntu 12.04)  
--reveal_core  
---zeromq 4.0.3 (or later)  
---boost (tested against version 1.46.1)  
---tinyxml  
--reveal_sim_gazebo  
---gazebo 4.0.1  
--reveal_db  
---mongodb c++ driver (branch 26compat)  
--reveal_analytics  
---Ravelin
+* reveal_messages  
+  - protobuf 2.4.1 (default version for Ubuntu 12.04)  
+* reveal_core  
+  - zeromq 4.0.3 (or later)  
+  - boost (tested against version 1.46.1)  
+  - tinyxml  
+* reveal_sim_gazebo  
+  - gazebo 4.0.1  
+* reveal_db  
+  - mongodb c++ driver (branch 26compat)  
+* reveal_analytics  
+  - Ravelin
 
 ## Data Service Installation  
 Warning: Reveal has currently only been validated against mongo version 2.6.  Mongo has progressed several steps since this version and the current version distributed by Debian may not be compatible with the 2.6 interface.  Until otherwise noted, please build and install mongo v2.6 from source rather than install mongo from apt-get.
