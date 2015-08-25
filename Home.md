@@ -50,13 +50,13 @@ Reveal is maintained in four separate repositories whose contents work in conjun
 -------------
 # Installation  
 ## Build Products  
-*Reveal Client and Server  
-**reveal_messages  
-**reveal_core  
-**reveal_sim_gazebo  
-*Reveal Server  
-**reveal_db  
-**reveal_analytics  
+* Reveal Client and Server  
+  - reveal_messages  
+  - reveal_core  
+  - reveal_sim_gazebo  
+* Reveal Server  
+  - reveal_db  
+  - reveal_analytics  
 
 ## Dependencies  
 -reveal_messages  
