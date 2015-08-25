@@ -45,16 +45,18 @@ versa). We expect that the community would give a simulation developer particula
 # Introduction  
 Reveal is composed of four principle components: client, server, data service, and web visualization service.  All four components can be installed onto a single machine or installed on separate systems.  The client allows a user to create experiments, run simulations, and automatically submits solutions to the server.  The server services client requests, commands the data service, and analyzes client solutions.  The data service responds to transaction requests by the server and maintains the repository of all Reveal data.  The web service provides a means to visualize the data stored by the data service using a browser interface.  The client and server are C++ project and are provided in this repository, the data service is a mongodb based database, and the web service is a python project maintained in a [separate repository](https://bitbucket.org/jrtaylor/reveal_site).
 
+Reveal is maintained in four separate repositories whose contents work in conjunction with one another to support simulator evaluation.  The principle repository is reveal**TODO link** which provides the system foundation and client/server applications.  Two additional repositories are required to execute the applications, reveal_sims**TODO link** and reveal_packages**TODO link**.  reveal_sims contains the interfaces for supported simulators and reveal_packages contains the scenarios and analyzers available.  reveal, reveal_sims, and reveal_packages are all required in order to execute reveal applications.  These components are segregated for developmental and future distribution purposes.  The final component is reveal_site which contains the web-site for viewing and plotting Reveal data.
+
 -------------
 # Installation  
 ## Build Products  
--Reveal Client and Server  
---reveal_messages  
---reveal_core  
---reveal_sim_gazebo  
--Reveal Server  
---reveal_db  
---reveal_analytics  
+*Reveal Client and Server  
+**reveal_messages  
+**reveal_core  
+**reveal_sim_gazebo  
+*Reveal Server  
+**reveal_db  
+**reveal_analytics  
 
 ## Dependencies  
 -reveal_messages  
@@ -165,7 +167,7 @@ REVEAL_BIN_SEARCH_PATH specifies locations where Reveal is to search for install
 
 REVEAL_LIB_SEARCH_PATH specifies locations where Reveal is to search for installed simulator libraries.  The value is a compound path following the same specification as the PATH environment variable.
 
-The following environment variables are not currently in use but are included in the setup file.  They are intended for for future expansion: 
+The following environment variables are not currently in use but are included in the setup file.  They are intended for future expansion: 
 ```
 REVEAL_ANALYTICS_DATABASE_NAME
 REVEAL_ANALYTICS_URI
