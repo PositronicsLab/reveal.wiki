@@ -83,7 +83,6 @@ Warning: Reveal has currently only been validated against mongo version 2.6.  Mo
 5. If the prefix was set in step 2, export that path including the bin subfolder, *e.g.* /opt/mongo/bin, to the system PATH variable in the mongo user bash script.  
 6. Create a mongo configuration script for the mongo user.  MongoDB has various security vulnerabilities that are exposed by default.  A configuration script will minimize those vulnerabilities.  Refer to the [Security Management and Practices](http://docs.mongodb.org/v2.2/administration/security/) document for details.  Below is a sample Mongo configuration file that handles the most prominent security vulnerabilities.  
 ```
-#!config
 # mongod.conf
 
 # Where to store the data.
@@ -118,7 +117,7 @@ Make sure to install the mongo driver on the system the server is installed to. 
 Note: The note on the prefix in the Database section applies here as well.  
 
 ## Full Installation  
-For a full installation clone the reveal, reveal_sims, and reveal_packages repositories on your local system.  The build products from reveal will be installed to the system while reveal_sims and reveal_packages will be utilized on the system in the location specified by the environment**TODO link** and will therefore require appropriate access rights.  Your home directory is a recommended location for these repositories and is used in in all following examples.
+For a full installation clone reveal, reveal_sims, and reveal_packages repositories on your local system.  The build products from reveal will be installed to the system while reveal_sims and reveal_packages will be utilized on the system in the location specified by the environment**TODO link** and will therefore require appropriate access rights.  Your home directory is a recommended location for these repositories and is used in in all following examples.
 
 To clone, use the following commands:
 ```
@@ -129,7 +128,6 @@ git clone https://github.com/PositronicsLab/reveal_packages.git
 
 To install the core reveal system and applications from the console, navigate to the reveal directory, create a build directory in the directory, change to the build directory, and use cmake and make to build and install the system.  The following commands demonstrate making and installing from the reveal directory:
 ```
-#!console
 mkdir build
 cd build
 cmake ..
@@ -194,6 +192,9 @@ Once the data service is ready, refer to [Seeding Example Data](#markdown-header
 
 -------------
 # Seeding Example Data
+*Note: need to add information on building reveal_sims for the first time
+
+
 Scenario data can be imported into the database in two ways, via direct insert or export/import utilities.  Direct insertion requires that a package is linked against the reveal database, so the reveal database library must be present (and the underlying service must be running) and the scenario must be run in the simulator outside of Reveal.  The export/import utilities use a combination of xml and flat files to allow the generation of data on a remote system or from real-world experiments and then a transfer of data to the data host for import.  
 
 The example industrial_arm scenario package supports both direct insert and export/import approaches.  The industrial_arm package will only generate data if the DATA_GENERATION cmake variable is ON.  If DATA_GENERATION is enabled gazebo_arm_plugin.cpp will generate a set of four files named with the unique scenario identifier and extensions defining the data contained in the file.  This set of files can be imported through the test application test-db-importer located in the test/db/ directory.  If DATA_GENERATION is enabled then an additional cmake variable DB_DIRECT_INSERT will be available.  If DB_DIRECT_INSERT is ON, gazebo_arm_plugin.cpp will link against the reveal database library and the controller will insert data directly into the database forgoing the need to import files in a separate step.  Enabling both DATA_GENERATION and DB_DIRECT_INSERT is the easiest way to seed the database with an initial dataset.
@@ -205,7 +206,7 @@ These instructions assume that the instructions for building reveal were followe
 cd packages/industrial_arm/shared
 mkdir build
 cd build
-cmake -DDATA_GENERATION=ON -DDB_DIRECT_INSERT=ON ..
+cmake -DDATA_GENERATION=ON -DDB_DIRECT_INSERT=ON -DREVEAL_SIM_INCLUDE=$HOME/reveal_sims/reveal/sim/gazebo -DREVEAL_SIM_LIBRARY=$HOME/reveal_sims/reveal/sim/gazebo/build/libreveal_sim_gazebo.so ..
 make
 source ../../../../build/setup.sh
 export GAZEBO_PLUGIN_PATH=$PWD:$GAZEBO_PLUGIN_PATH
