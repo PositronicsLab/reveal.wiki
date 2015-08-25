@@ -137,24 +137,40 @@ Refer to the [Reveal Site Wiki](https://bitbucket.org/jrtaylor/reveal_site/wiki/
 ## Environment  
 Reveal uses a number of environment variables to determine locations.  A setup file is written with these environment variables and their default values during configuration, build and installation to the Reveal build directory.  The following is a sample of the setup file and the default values
 ```
-export REVEAL_SERVER_URI=http://localhost:20700
+export REVEAL_SAMPLES_URI=http://localhost:20700
+export REVEAL_SAMPLES_DATABASE_NAME=reveal_samples
 export REVEAL_DATABASE_URI=http://localhost:27017
-export REVEAL_PACKAGE_PATH=$HOME/reveal/packages
-export REVEAL_MONITOR_PORT=20701
-export REVEAL_DATABASE_NAME=revealdb
+export REVEAL_MONITOR_PORT=20702
+export REVEAL_PACKAGES_PATH=$HOME/reveal_packages
+export REVEAL_SIMS_PATH=$HOME/reveal_sims
+export REVEAL_BIN_SEARCH_PATH=/usr/local/bin:/usr/bin
+export REVEAL_LIB_SEARCH_PATH=/usr/local/lib:/usr/lib
 ```
 
 Before running a Reveal connected process, source the setup file in each console that runs a Reveal process.  
 
-REVEAL_SERVER_URI specifies the location of the Reveal server and the port on which it accepts connections.  For a server instance of Reveal, only the port will be observed and the port will define which port the server will open to listen on.  For a client instance of Reveal, the host and port will be used when building its connection string.  
+REVEAL_SAMPLES_URI specifies the location of the Reveal samples server and the port on which it accepts connections.  For a samples server instance of Reveal, only the port will be observed and the port will define which port the server will open to listen on.  For a samples client instance of Reveal, the host and port will be used when building a connection string.  
+
+REVEAL_SAMPLES_DATABASE_NAME specifies the database with which the samples server should interact.  A database of the same name must have been created within the mongo instance for the server to connect.  For client-end systems, this variable is unused.  
 
 REVEAL_DATABASE_URI specifies the location of the Reveal database and the port on which it accepts connections.  On the database-end server, the specified port must match the mongo configuration.  On the server-end system, the host and port specify the connection string the server will use to connect to the Reveal database.  On a client-end system, this environment variable is not used.  
 
-REVEAL_PACKAGE_PATH specifies the local directory where packages are installed.  On a server-end system, this variable is not currently in use (although, it may be if automatic distribution is supported in the future).  On a client-end system, this variable specifies the directory in which the pre-downloaded packages are stored.
+REVEAL_MONITOR_PORT specifies the local port on which the Reveal client communicates with a simulator.  The monitor port is an inprocess port for intercommunication between simulator and client.  Commands to control the simulator are broadcast from the client to the simulator and simulation state is broadcast from the simulator to the client on this port.  This variable is only relevant on client-end systems.
 
-REVEAL_MONITOR_PORT specifies the local port on which the Reveal client communicates with a simulator.  The monitor port is basically an inprocess port for intercommunication between processes.  This variable is only relevant on client-end systems.
+REVEAL_PACKAGES_PATH specifies the local directory where packages are installed.  On a server-end system, this variable is not currently in use (although, it may be if automatic distribution is supported in the future).  On a client-end system, this variable specifies the directory in which the pre-downloaded packages are maintained.
 
-REVEAL_DATABASE_NAME specifies the database with which the server should interact.  A database of the same name must have been created within the mongo instance for the server to connect.  For client-end systems, this variable is unused.  
+REVEAL_SIMS_PATH specifies the local directory where simulator interfaces for Reveal are installed.  On a server-end system, this variable is not currently in use (although, it may be if automatic distribution is supported in the future).  On a client-end system, this variable specifies the directory in which the pre-downloaded simulator interfaces are maintained.
+
+REVEAL_BIN_SEARCH_PATH specifies locations where Reveal is to search for installed simulator binaries.  The value is a compound path following the same specification as the PATH environment variable.
+
+REVEAL_LIB_SEARCH_PATH specifies locations where Reveal is to search for installed simulator libraries.  The value is a compound path following the same specification as the PATH environment variable.
+
+The following environment variables are not currently in use but are included in the setup file.  They are intended for for future expansion: 
+```
+REVEAL_ANALYTICS_DATABASE_NAME
+REVEAL_ANALYTICS_URI
+REVEAL_ANALYZER_PORT
+```
 
 ## Database  
 A configuration application has been provided that will automatically set up the reveal database assuming that the MongoDB service is running on the local system.  This application will delete any existing Reveal database and will then build a new database with an appropriate schema.  Once Reveal has been successfully built and installed, at the command line source the setup.sh file and execute the following command.
