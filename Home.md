@@ -43,7 +43,7 @@ versa). We expect that the community would give a simulation developer particula
 
 -------------
 # Introduction  
-Reveal is composed of four principle components: client, server, data service, and web visualization service.  All four components can be installed onto a single machine or installed on separate systems.  The client allows a user to create experiments, run simulations, and automatically submits solutions to the server.  The server services client requests, interacts with the data service, and analyzes client solutions.  The data service responds to transaction requests by the server and maintains the repository of all Reveal data.  The web service provides a means to visualize the data stored by the data service through a browser interface.  The client and server are included in the reveal repository as C++ projects, the data service is a mongodb based database, and the web service is a python project maintained in a [separate repository](https://bitbucket.org/jrtaylor/reveal_site).
+Reveal is composed of four principle components: client, server, data service, and web visualization service.  All four components can be installed onto a single machine or installed on separate systems.  The client allows a user to create experiments, run simulations, and automatically submits solutions to the server.  The server services client requests, interacts with the data service, and analyzes client solutions.  The data service responds to transaction requests by the server and maintains the repository of all Reveal data.  The web service provides a means to visualize the data stored by the data service through a browser interface.  The client and server are included in the reveal repository as C++ projects, the data service is a mongodb based database, and the web service is a python project maintained in a [separate repository](https://github.com/PositronicsLab/reveal_site).
 
 Reveal is maintained in four separate repositories whose contents work in conjunction with one another to support simulator evaluation.  The principle repository is [reveal](https://github.com/PositronicsLab/reveal) which provides the system foundation and client/server applications.  Two additional repositories are required to execute the applications, [reveal_sims](https://github.com/PositronicsLab/reveal_sims) and [reveal_packages](https://github.com/PositronicsLab/reveal_packages).  reveal_sims contains the interfaces for supported simulators and reveal_packages contains the scenarios and analyzers available.  The repositories reveal, reveal_sims, and reveal_packages are all required in order to execute Reveal applications.  These components are segregated for developmental and future distribution purposes.  The final component is reveal_site which contains the web-site for viewing and plotting Reveal data.
 
@@ -139,7 +139,7 @@ sudo make install
 Note: The reveal build system will allow a choice to install client only, server only, or the full system.  By default, the full system is built and installed.  To limit an installation, disable either INSTALL_REVEAL_SERVER or INSTALL_REVEAL_CLIENT in the cmake configuration.  
 
 ## 'Review' Visualization Installation  
-Refer to the [Reveal Site Wiki](https://bitbucket.org/jrtaylor/reveal_site/wiki/Home) for installation instructions on installing and running the Visualization service.  
+Refer to the [Reveal Site Wiki](https://github.com/PositronicsLab/reveal_site/wiki) for installation instructions on installing and running the Visualization service.  
 
 -------------
 # Configuration  
@@ -160,7 +160,7 @@ export REVEAL_LIB_SEARCH_PATH=/usr/local/lib:/usr/lib
 
 REVEAL_SAMPLES_URI specifies the location of the Reveal samples server and the port on which it accepts connections.  For a samples server instance, only the port will be observed and the port will define which port the server will open to listen on.  For a samples client instance, the host and port will be used when building a connection string.  
 
-REVEAL_SAMPLES_DATABASE_NAME specifies the database with which the samples server should interact.  A database of the same name must have been created within the mongo instance for the server to connect (refer to Database Configuration**TODO link** for details).  For client-end systems, this variable is unused.  
+REVEAL_SAMPLES_DATABASE_NAME specifies the database with which the samples server should interact.  A database of the same name must have been created within the mongo instance for the server to connect (refer to [Database Configuration](https://github.com/PositronicsLab/reveal/wiki#database-configuration) for details).  For client-end systems, this variable is unused.  
 
 REVEAL_DATABASE_URI specifies the location of the Reveal database and the port on which it accepts connections.  On the database-end server, the specified port must match the mongo configuration.  On the server-end system, the host and port specify the connection string the server will use to connect to the Reveal database.  On a client-end system, this environment variable is irrelevant.  
 
@@ -202,7 +202,7 @@ The database is initially empty; however, Reveal experimentation requires model 
 ### reveal_sims
 The reveal_sims interfaces provide a set of helper functions to translate Gazebo data structures into Reveal compatible data structures.  As a general rule, controllers should only require linking to the interface in order to export data into a Reveal compatible format.  In order to use the data export methods provided, the reveal_sims_gazebo interface must be built before running the scenario in standalone Gazebo.
 
-The reveal_sims_gazebo interface can be built automatically by Reveal even though the initial database is empty.  Launch an instance of both the server and client according to the instructions**TODO link**.  The client will still step through the necessary steps to build the interface once the simulator is selected from the Simulator menu.  Select Gazebo from the menu and allow the system to progress through building the interface.  Once the client presents an empty Scenario menu, use Ctrl-C to terminate the client.  The interface can now be specified when building and running an example Gazebo scenario.
+The reveal_sims_gazebo interface can be built automatically by Reveal even though the initial database is empty.  Launch an instance of both the server and client according to the [instructions](https://github.com/PositronicsLab/reveal/wiki#running-reveal).  The client will still step through the necessary steps to build the interface once the simulator is selected from the Simulator menu.  Select Gazebo from the menu and allow the system to progress through building the interface.  Once the client presents an empty Scenario menu, use Ctrl-C to terminate the client.  The interface can now be specified when building and running an example Gazebo scenario.
 
 ### reveal_packages
 Scenario data can be imported into the database in two ways, via direct insert or export/import utilities.  Direct insertion requires that a package is linked against the reveal database, so the reveal database library must be present (and the underlying service must be running) and the scenario must be run in the simulator outside of Reveal.  The export/import utilities use a combination of xml and flat files to allow the generation of data on a remote system or from real-world experiments and then a transfer of data to the data host for import.  
@@ -252,7 +252,7 @@ To run the server, in a separate console instance source the setup.sh file from 
 ```
 reveal_samples_server
 ```
-If the database has been seeded with sample data, the server should build any registered analyzers first.  Registration of analyzers is based on the relative path written into the analyzer database record.  The analyzer path is relative to the path specified by the REVEAL_PACKAGE_PATH environment variable**TODO link**.  Once any installed analyzers are ready, the server will then enter its main loop and will report that it is listening to indicate that it is ready.
+If the database has been seeded with sample data, the server should build any registered analyzers first.  Registration of analyzers is based on the relative path written into the analyzer database record.  The analyzer path is relative to the path specified by the REVEAL_PACKAGE_PATH [environment variable](https://github.com/PositronicsLab/reveal/wiki#environmental-configuration).  Once any installed analyzers are ready, the server will then enter its main loop and will report that it is listening to indicate that it is ready.
 
 ## Client  
 To run the client, in a separate console instance source the setup.sh file in the reveal build directory and issue the following command:
