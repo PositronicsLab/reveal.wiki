@@ -284,4 +284,3 @@ AL lib: (WW) alcCloseDevice: Releasing context 0xa0add18
 ```
 The experiment has completed and it is safe to use Ctrl-C to terminate the process with no side effects.  
 
-## 'Review' Visualization  
