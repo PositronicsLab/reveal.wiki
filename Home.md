@@ -213,7 +213,6 @@ Reveal uses a set of [environment variables](#environmental-configuration).  To 
 
 These instructions assume that the previous instructions for building reveal were followed strictly and that the reveal build directory is a subdirectory of the reveal project directory located in your home directory.  The paths to the reveal_sim include directory and build directory must be specified as cmake parameters, so update these paths if the installation of these components is to non-standard locations.  To create an initial dataset and populate the database, open a console in the reveal project directory and issue the following commands:
 
-**TODO verify paths**
 ```
 cd packages/industrial_arm/shared
 mkdir build
@@ -223,12 +222,12 @@ make
 source $HOME/reveal/build/setup.sh
 export GAZEBO_PLUGIN_PATH=$PWD:$GAZEBO_PLUGIN_PATH
 export GAZEBO_MODEL_PATH=$PWD/models/sdf:$GAZEBO_MODEL_PATH
-gazebo gazebo.world
+gazebo gazebo/gazebo.world
 ```
 
 The simulation uses a sampling rate of 0.001s and will run 16 virtual seconds.  After the prescribed duration, the simulation will automatically exit.  For each timestep, the simulation will create a model solution and a trial and will directly insert these records into the database.  
 
-#### Files
+#### Gazebo Files
 The gazebo.world configuration file can also run the scenario without any Reveal relationship by building the package with DATA_GENERATION off.  Executing Gazebo using gazebo.world with DATA_GENERATION off will run the scenario in Gazebo as a normal Gazebo simulation.
 
 The reveal.world configuration file requires Reveal and cannot properly execute outside the Reveal framework.  reveal.world is intended to be automatically called by and only by the Reveal client.
