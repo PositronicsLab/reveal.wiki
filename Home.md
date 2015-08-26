@@ -183,7 +183,7 @@ REVEAL_ANALYZER_PORT
 ```
 
 ## Database Configuration  
-Before running the Reveal server, you must first set up the database, so first refer to the [Data Service Installation](#markdown-header-data-service-installation) documentation for installation and configuration information on the backend service.  
+Before running the Reveal server, you must first set up the database, so first refer to the [Data Service Installation](#data-service-installation) documentation for installation and configuration information on the backend service.  
 
 A utility has been provided that will automatically set up the Reveal database assuming that the backend service is running on the local system.  This utility will delete any existing Reveal database and will then build a new database with a compatible schema.  It can be used to purge an existing database if necessary.  Once Reveal has been successfully installed, at the command line source the setup.sh file and execute the following command:
 ```
@@ -209,7 +209,7 @@ Scenario data can be imported into the database in two ways, via direct insert o
 
 The example industrial_arm scenario package supports both direct insert and export/import approaches.  The industrial_arm package will only generate data if the DATA_GENERATION cmake variable is ON.  If DATA_GENERATION is enabled gazebo_arm_plugin.cpp will generate a set of four files named with the unique scenario identifier and extensions defining the data contained in the file.  This set of files can be imported through the test application test-db-importer located in the test/db/ directory.  If DATA_GENERATION is enabled then an additional cmake variable DB_DIRECT_INSERT will be available.  If DB_DIRECT_INSERT is ON, gazebo_arm_plugin.cpp will link against the reveal database library and the controller will insert data directly into the database forgoing the need to import files in a separate step.  Enabling both DATA_GENERATION and DB_DIRECT_INSERT is the easiest way to seed the database with an initial dataset.
 
-Reveal uses a set of [environment variables](#markdown-header-environment).  To facilitate setting up the environment, a setup.sh file was created in the reveal build directory when reveal was built.  *In any instructions referring to the setup.sh file, the setup.sh file generated into the reveal build directory is assumed*.
+Reveal uses a set of [environment variables](#environmental-configuration).  To facilitate setting up the environment, a setup.sh file was created in the reveal build directory when reveal was built.  *In any instructions referring to the setup.sh file, the setup.sh file generated into the reveal build directory is assumed*.
 
 These instructions assume that the previous instructions for building reveal were followed strictly and that the reveal build directory is a subdirectory of the reveal project directory located in your home directory.  The paths to the reveal_sim include directory and build directory must be specified as cmake parameters, so update these paths if the installation of these components is to non-standard locations.  To create an initial dataset and populate the database, open a console in the reveal project directory and issue the following commands:
 
@@ -264,7 +264,7 @@ The Reveal client will begin by connecting to the Reveal server.
 
 If the client connects to the server, the user is prompted to choose whether or not to log-in.  Reveal supports both registered and anonymous access.  In either case, a session will be created to differentiate one access from all others.  In the default configuration there will be no users registered in the database, so it is advised to choose NOT to log in for testing.  Once the log-in prompt is answered, the client will request authorization from the server.
 
-If authorization is granted, the client will present a menu of the set of scenarios available.  Currently there is one sample scenario available, **'grasping a block with an industrial arm'**, assuming you have followed the instructions under [Seeding Example Data](#markdown-header-seeding-example-data).
+If authorization is granted, the client will present a menu of the set of scenarios available.  Currently there is one sample scenario available, **'grasping a block with an industrial arm'**, assuming you have followed the instructions under [Populating the Database](#populating-the-database).
 
 After selecting a scenario the client will allow the user to design the experiment.  The experimental design consists of selecting a dynamics engine (for Gazebo), setting the time step, setting how many intermediate trials to ignore, and tuning the scenario parameters.
 
