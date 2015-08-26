@@ -191,7 +191,7 @@ reveal_db_config
 ```
 The utility will issue a series of commands that will individually report 'OK' and will overall report 'Success' if the the database is ready for use.
 
-Once the data service is ready, refer to [Seeding Example Data](#markdown-header-seeding-example-data) for generating an initial data set.  
+Once the data service is ready, refer to [Populating the Database](#populating-the-database) for generating an initial data set.  
 
 -------------
 # Populating the Database
