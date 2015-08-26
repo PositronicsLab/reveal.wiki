@@ -191,42 +191,43 @@ The utility will issue a series of commands that will individually report 'OK' a
 Once the data service is ready, refer to [Seeding Example Data](#markdown-header-seeding-example-data) for generating an initial data set.  
 
 -------------
-# Seeding Example Data
-*Note: need to add information on building reveal_sims for the first time
+# Populating the Database
+The database is initially empty; however, Reveal experimentation requires model data to be available.  To populate the database, data must be imported using a utility or for full installations using direct insertion.  An import utility is provided for importating data from a set of text files.  Direct insertion requires establishing a connection to the Reveal database and can only be done on a system with a full installation.
 
+## Gazebo Example
 
+### reveal_sims
+The reveal_sims interfaces provide a set of helper functions to translate Gazebo data structures into Reveal compatible data structures.  As a general rule, controllers should only require linking to the interface in order to export data into a Reveal compatible format.  In order to use the data export methods provided, the reveal_sims_gazebo interface must be built before running the scenario in standalone Gazebo.
+
+The reveal_sims_gazebo interface can be built automatically by Reveal even though the initial database is empty.  Launch an instance of both the server and client according to the instructions**TODO link**.  The client will still step through the necessary steps to build the interface once the simulator is selected from the Simulator menu.  Select Gazebo from the menu and allow the system to progress through building the interface.  Once the client presents an empty Scenario menu, use Ctrl-C to terminate the client.  The interface can now be specified when building and running an example Gazebo scenario.
+
+### reveal_packages
 Scenario data can be imported into the database in two ways, via direct insert or export/import utilities.  Direct insertion requires that a package is linked against the reveal database, so the reveal database library must be present (and the underlying service must be running) and the scenario must be run in the simulator outside of Reveal.  The export/import utilities use a combination of xml and flat files to allow the generation of data on a remote system or from real-world experiments and then a transfer of data to the data host for import.  
 
 The example industrial_arm scenario package supports both direct insert and export/import approaches.  The industrial_arm package will only generate data if the DATA_GENERATION cmake variable is ON.  If DATA_GENERATION is enabled gazebo_arm_plugin.cpp will generate a set of four files named with the unique scenario identifier and extensions defining the data contained in the file.  This set of files can be imported through the test application test-db-importer located in the test/db/ directory.  If DATA_GENERATION is enabled then an additional cmake variable DB_DIRECT_INSERT will be available.  If DB_DIRECT_INSERT is ON, gazebo_arm_plugin.cpp will link against the reveal database library and the controller will insert data directly into the database forgoing the need to import files in a separate step.  Enabling both DATA_GENERATION and DB_DIRECT_INSERT is the easiest way to seed the database with an initial dataset.
 
 Reveal uses a set of [environment variables](#markdown-header-environment).  To facilitate setting up the environment, a setup.sh file was created in the reveal build directory when reveal was built.  In the below instructions, any reference to setup.sh references the file generated into the reveal build directory.
 
-These instructions assume that the instructions for building reveal were followed strictly and that the reveal build directory is a subdirectory of the reveal project directory.  To create an initial dataset and populate the database, open a console in the reveal project directory and issue the following commands:
+These instructions assume that the instructions for building reveal were followed strictly and that the reveal build directory is a subdirectory of the reveal project directory.  The paths to the reveal_sim include directory and build directory must be specified as cmake paramters, so update these paths if the installation of these components is to non-standard locations.  To create an initial dataset and populate the database, open a console in the reveal project directory and issue the following commands:
 ```
 cd packages/industrial_arm/shared
 mkdir build
 cd build
 cmake -DDATA_GENERATION=ON -DDB_DIRECT_INSERT=ON -DREVEAL_SIM_INCLUDE=$HOME/reveal_sims/reveal/sim/gazebo -DREVEAL_SIM_LIBRARY=$HOME/reveal_sims/reveal/sim/gazebo/build/libreveal_sim_gazebo.so ..
 make
-source ../../../../build/setup.sh
+source $HOME/reveal/build/setup.sh
 export GAZEBO_PLUGIN_PATH=$PWD:$GAZEBO_PLUGIN_PATH
-export GAZEBO_MODEL_PATH=$PWD/sdf/models:$GAZEBO_MODEL_PATH
+export GAZEBO_MODEL_PATH=$PWD/models/sdf:$GAZEBO_MODEL_PATH
 gazebo gazebo.world
 ```
 
 The simulation uses a sampling rate of 0.001s and will run 16 virtual seconds.  After the prescribed duration, the simulation will automatically exit.  For each timestep, the simulation will create a model solution and a trial and will directly insert these records into the database.  
 
-If you list the files in the package directory after generating data, you should see the following files:  
-```
-CMakeCache.txt           industrial_arm.scenario   Makefile
-CMakeFiles               industrial_arm.solutions  manifest.xml
-cmake_install.cmake      industrial_arm.trials     reveal.world
-gazebo.world             libgz-arm-plugin.so       sdf
-industrial_arm.analyzer  libgz-world-plugin.so     urdf
-```
-gazebo.world only activates libgz-arm-plugin.so and can be used to run the scenario without any Reveal overhead.  If the package is built without enabling DATA_GENERATION or DB_DIRECT_INSERT then the simulation will operate as a typical gazebo simulation.
+Data export generates a number of files containing the scenario data.  Each time the export process is run, a set of four files prefixed by the unique identifier generated for the scenario will be written to the directory.  The files will have the extensions scenario, analyzer, solutions, and trials.
 
-reveal.world activates both libgz-arm-plugin.so and libgz-world-plugin.so which requires a connection to reveal.  reveal.world is intended to be automatically called by and only by the reveal client.
+The gazebo.world configuration file can also run the scenario without any Reveal relationship by building the package with DATA_GENERATION off.  Executing gazebo with gazebo.world with the plugin built with DATA_GENERATION disabled will operate as a typical gazebo simulation.
+
+The reveal.world configuration file requires Reveal and cannot properly execute outside the Reveal framework.  reveal.world is intended to be automatically called by and only by the reveal client.
 
 manifest.xml defines the set of build products for a given simulator.  It is read by reveal when the package is built automatically by the client.
 
@@ -241,14 +242,14 @@ The sdf and urdf directories contain sdf models and urdf models used by the simu
 ## Server  
 To run the server, in a separate console instance source the setup.sh file in the reveal build directory and issue the following command:
 ```
-reveal_server
+reveal_samples_server
 ```
 If the database has been seeded with sample data, the server should build the example analyzer first.  The server will then enter its main loop and will report that it is listening to the console to indicate that it is ready.
 
 ## Client  
 To run the client, in a separate console instance source the setup.sh file in the reveal build directory and issue the following command:
 ```
-reveal_client
+reveal_samples_client
 ```
 
 The Reveal client will begin by connecting to the Reveal server.  
