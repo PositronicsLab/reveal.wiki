@@ -43,9 +43,9 @@ versa). We expect that the community would give a simulation developer particula
 
 -------------
 # Introduction  
-Reveal is composed of four principle components: client, server, data service, and web visualization service.  All four components can be installed onto a single machine or installed on separate systems.  The client allows a user to create experiments, run simulations, and automatically submits solutions to the server.  The server services client requests, commands the data service, and analyzes client solutions.  The data service responds to transaction requests by the server and maintains the repository of all Reveal data.  The web service provides a means to visualize the data stored by the data service using a browser interface.  The client and server are C++ project and are provided in this repository, the data service is a mongodb based database, and the web service is a python project maintained in a [separate repository](https://bitbucket.org/jrtaylor/reveal_site).
+Reveal is composed of four principle components: client, server, data service, and web visualization service.  All four components can be installed onto a single machine or installed on separate systems.  The client allows a user to create experiments, run simulations, and automatically submits solutions to the server.  The server services client requests, commands the data service, and analyzes client solutions.  The data service responds to transaction requests by the server and maintains the repository of all Reveal data.  The web service provides a means to visualize the data stored by the data service using a browser interface.  The client and server are include in the reveal repository as C++ projects, the data service is a mongodb based database, and the web service is a python project maintained in a [separate repository](https://bitbucket.org/jrtaylor/reveal_site).
 
-Reveal is maintained in four separate repositories whose contents work in conjunction with one another to support simulator evaluation.  The principle repository is reveal**TODO link** which provides the system foundation and client/server applications.  Two additional repositories are required to execute the applications, reveal_sims**TODO link** and reveal_packages**TODO link**.  reveal_sims contains the interfaces for supported simulators and reveal_packages contains the scenarios and analyzers available.  reveal, reveal_sims, and reveal_packages are all required in order to execute reveal applications.  These components are segregated for developmental and future distribution purposes.  The final component is reveal_site which contains the web-site for viewing and plotting Reveal data.
+Reveal is maintained in four separate repositories whose contents work in conjunction with one another to support simulator evaluation.  The principle repository is reveal**TODO link** which provides the system foundation and client/server applications.  Two additional repositories are required to execute the applications, reveal_sims**TODO link** and reveal_packages**TODO link**.  reveal_sims contains the interfaces for supported simulators and reveal_packages contains the scenarios and analyzers available.  The repositories reveal, reveal_sims, and reveal_packages are all required in order to execute Reveal applications.  These components are segregated for developmental and future distribution purposes.  The final component is reveal_site which contains the web-site for viewing and plotting Reveal data.
 
 -------------
 # Installation  
@@ -74,6 +74,8 @@ Reveal is maintained in four separate repositories whose contents work in conjun
 
 ## Data Service Installation  
 Warning: Reveal has currently only been validated against mongo version 2.6.  Mongo has progressed several steps since this version and the current version distributed by Debian may not be compatible with the 2.6 interface.  Until otherwise noted, please build and install mongo v2.6 from source rather than install mongo from apt-get.
+
+Note: The prefix specified in the following instructions is purely optional.  If you choose to specify a prefix, you should install mongo to /opt/mongo.  If you choose not to specify a prefix, mongo will be installed to the default system path, *i.e.* most likely /usr/local/; otherwise, the Reveal cmake system may not find the mongo libraries.   Also, the installation command specifies (by omission) a 32-bit installation which is adequate for testing purposes.  For long term database deployment 64-bit will be necessary.  
 
 1. Download [mongo branch v2.6](https://github.com/mongodb/mongo/tree/v2.6)  
 2. Build and install mongo.  Refer to the [Build Mongo From Source](https://www.mongodb.org/about/contributors/tutorial/build-mongodb-from-source/) document for detailed instructions.  
@@ -106,15 +108,15 @@ nounixsocket=true
 nohttpinterface=true
 rest=false
 ```
-Note: The prefix specified in the above instructions is purely optional.  If you choose to specify a prefix, you should install mongo to /opt/mongo.  If you choose not to specify a prefix, mongo will be installed to the default system path, *i.e.* most likely /usr/local/; otherwise, the Reveal cmake system may not find the mongo libraries.   Also, the above command specifies by omission a 32-bit installation which is adequate for testing purposes.  For long term database deployment 64-bit will be necessary.  
 
 ### For Server end systems
-Make sure to install the mongo driver on the system the server is installed to.  The driver allows the server to communicate with the database host whether local or remote.  Reveal Server will not build if the mongo driver headers are not on the server system.  
+Note: The note on the prefix in the previous section applies here as well.  If a prefix was specified for installing the database itself, use the same prefix installing the driver.  
+
+Make sure to install the mongo driver on the system the server is installed to.  The driver allows the server to communicate with the database host whether local or remote.  Reveal server will not build if the mongo driver headers are not on the server system.  
 
 1. Download [mongo-cxx-driver branch 26compat](https://github.com/mongodb/mongo-cxx-driver/tree/26compat)  
 2. Build and install the driver  
     `sudo scons --full --use-system-boost --prefix=/opt/mongo --sharedclient install-mongoclient`  
-Note: The note on the prefix in the Database section applies here as well.  
 
 ## Full Installation  
 For a full installation clone reveal, reveal_sims, and reveal_packages repositories on your local system.  The build products from reveal will be installed to the system while reveal_sims and reveal_packages will be utilized on the system in the location specified by the environment**TODO link** and will therefore require appropriate access rights.  Your home directory is a recommended location for these repositories and is used in in all following examples.
@@ -126,7 +128,7 @@ git clone https://github.com/PositronicsLab/reveal_sims.git
 git clone https://github.com/PositronicsLab/reveal_packages.git
 ```
 
-To install the core reveal system and applications from the console, navigate to the reveal directory, create a build directory in the directory, change to the build directory, and use cmake and make to build and install the system.  The following commands demonstrate making and installing from the reveal directory:
+To install the core Reveal system and applications from the console, navigate to the reveal directory, create a build directory in the directory, change to the build directory, and use cmake and make to build and install the system.  The following commands demonstrate making and installing from the reveal directory:
 ```
 mkdir build
 cd build
@@ -134,7 +136,7 @@ cmake ..
 make
 sudo make install
 ```
-Note: The Reveal build system will allow a choice to install client only, server only, or the full system.  By default, the full system is built and installed.  To limit an installation, disable either INSTALL_REVEAL_SERVER or INSTALL_REVEAL_CLIENT in the cmake configuration.  
+Note: The reveal build system will allow a choice to install client only, server only, or the full system.  By default, the full system is built and installed.  To limit an installation, disable either INSTALL_REVEAL_SERVER or INSTALL_REVEAL_CLIENT in the cmake configuration.  
 
 ## 'Review' Visualization Installation  
 Refer to the [Reveal Site Wiki](https://bitbucket.org/jrtaylor/reveal_site/wiki/Home) for installation instructions on installing and running the Visualization service.  
@@ -142,7 +144,7 @@ Refer to the [Reveal Site Wiki](https://bitbucket.org/jrtaylor/reveal_site/wiki/
 -------------
 # Configuration  
 ## Environment  
-Reveal uses a number of environment variables to determine locations.  A setup file is written with these environment variables and their default values during configuration, build and installation to the Reveal build directory.  The following is a sample of the setup file and the default values
+Reveal uses a number of environment variables to determine locations.  A setup file is written with these environment variables and their default values during configuration, build and installation to the Reveal build directory.  The same file is also installed to a system directory (typcally /usr/local/share/reveal).  The following is a sample of the setup file and the default values
 ```
 export REVEAL_SAMPLES_URI=http://localhost:20700
 export REVEAL_SAMPLES_DATABASE_NAME=reveal_samples
@@ -156,15 +158,15 @@ export REVEAL_LIB_SEARCH_PATH=/usr/local/lib:/usr/lib
 
 Before running a Reveal connected process, source the setup file in each console that runs a Reveal process.  
 
-REVEAL_SAMPLES_URI specifies the location of the Reveal samples server and the port on which it accepts connections.  For a samples server instance of Reveal, only the port will be observed and the port will define which port the server will open to listen on.  For a samples client instance of Reveal, the host and port will be used when building a connection string.  
+REVEAL_SAMPLES_URI specifies the location of the Reveal samples server and the port on which it accepts connections.  For a samples server instance, only the port will be observed and the port will define which port the server will open to listen on.  For a samples client instance, the host and port will be used when building a connection string.  
 
-REVEAL_SAMPLES_DATABASE_NAME specifies the database with which the samples server should interact.  A database of the same name must have been created within the mongo instance for the server to connect.  For client-end systems, this variable is unused.  
+REVEAL_SAMPLES_DATABASE_NAME specifies the database with which the samples server should interact.  A database of the same name must have been created within the mongo instance for the server to connect (refer to Database Configuration**TODO link** for details).  For client-end systems, this variable is unused.  
 
-REVEAL_DATABASE_URI specifies the location of the Reveal database and the port on which it accepts connections.  On the database-end server, the specified port must match the mongo configuration.  On the server-end system, the host and port specify the connection string the server will use to connect to the Reveal database.  On a client-end system, this environment variable is not used.  
+REVEAL_DATABASE_URI specifies the location of the Reveal database and the port on which it accepts connections.  On the database-end server, the specified port must match the mongo configuration.  On the server-end system, the host and port specify the connection string the server will use to connect to the Reveal database.  On a client-end system, this environment variable is irrelevant.  
 
 REVEAL_MONITOR_PORT specifies the local port on which the Reveal client communicates with a simulator.  The monitor port is an inprocess port for intercommunication between simulator and client.  Commands to control the simulator are broadcast from the client to the simulator and simulation state is broadcast from the simulator to the client on this port.  This variable is only relevant on client-end systems.
 
-REVEAL_PACKAGES_PATH specifies the local directory where packages are installed.  On a server-end system, this variable is not currently in use (although, it may be if automatic distribution is supported in the future).  On a client-end system, this variable specifies the directory in which the pre-downloaded packages are maintained.
+REVEAL_PACKAGES_PATH specifies the local directory where packages are installed.  On a server-end system, this variable is used to locate locally installed analyzers.  On a client-end system, this variable specifies the directory in which the pre-downloaded packages which contain the scenario definitions and configurations.
 
 REVEAL_SIMS_PATH specifies the local directory where simulator interfaces for Reveal are installed.  On a server-end system, this variable is not currently in use (although, it may be if automatic distribution is supported in the future).  On a client-end system, this variable specifies the directory in which the pre-downloaded simulator interfaces are maintained.
 
@@ -223,28 +225,29 @@ gazebo gazebo.world
 
 The simulation uses a sampling rate of 0.001s and will run 16 virtual seconds.  After the prescribed duration, the simulation will automatically exit.  For each timestep, the simulation will create a model solution and a trial and will directly insert these records into the database.  
 
-Data export generates a number of files containing the scenario data.  Each time the export process is run, a set of four files prefixed by the unique identifier generated for the scenario will be written to the directory.  The files will have the extensions scenario, analyzer, solutions, and trials.
+#### Files
+The gazebo.world configuration file can also run the scenario without any Reveal relationship by building the package with DATA_GENERATION off.  Executing Gazebo using gazebo.world with DATA_GENERATION disabled will run the scenario in Gazebo as a normal gazebo simulation.
 
-The gazebo.world configuration file can also run the scenario without any Reveal relationship by building the package with DATA_GENERATION off.  Executing gazebo with gazebo.world with the plugin built with DATA_GENERATION disabled will operate as a typical gazebo simulation.
-
-The reveal.world configuration file requires Reveal and cannot properly execute outside the Reveal framework.  reveal.world is intended to be automatically called by and only by the reveal client.
+The reveal.world configuration file requires Reveal and cannot properly execute outside the Reveal framework.  reveal.world is intended to be automatically called by and only by the Reveal client.
 
 manifest.xml defines the set of build products for a given simulator.  It is read by reveal when the package is built automatically by the client.
+
+Data export generates a number of files containing the scenario data.  Each time the export process is run, a set of four files prefixed by the unique identifier generated for the scenario will be written to the directory.  The files will have the extensions scenario, analyzer, solutions, and trials.  It is recommended to move (or delete) these files from the directory before running Reveal as the directory is copied to a temporary location for experimentation and the presence of large files will considerably slow copying and experimentation.
 
 The file with the scenario extension contains the xml scenario definition and defines the column layout of the flat files matching the file name with the trials and solutions extensions.
 
 The file with the analyzer extension contains the xml analyzer definition.
 
-The sdf and urdf directories contain sdf models and urdf models used by the simulation in their respective formats.
+The models directory contains sdf and urdf directories which contain model definitions if their respective formats and are used by the simulation.
 
 -------------
 # Running Reveal  
 ## Server  
-To run the server, in a separate console instance source the setup.sh file in the reveal build directory and issue the following command:
+To run the server, in a separate console instance source the setup.sh file from the reveal build directory and issue the following command:
 ```
 reveal_samples_server
 ```
-If the database has been seeded with sample data, the server should build the example analyzer first.  The server will then enter its main loop and will report that it is listening to the console to indicate that it is ready.
+If the database has been seeded with sample data, the server should build any registered analyzers first.  Registration of analyzers is based on the relative path written into the analyzer database record.  The path is relative to the REVEAL_PACKAGE_PATH environment variable**TODO link**.  The server will then enter its main loop and will report that it is listening to the console to indicate that it is ready.
 
 ## Client  
 To run the client, in a separate console instance source the setup.sh file in the reveal build directory and issue the following command:
@@ -254,13 +257,13 @@ reveal_samples_client
 
 The Reveal client will begin by connecting to the Reveal server.  
 
-If the client has connects to the server, the user is prompted to choose to whether or not to log-in.  Reveal supports both registered and anonymous access.  In either case, a session will be created to differentiate one access from all others.  In the default configuration there will be no users registered in the database, so it is advised to choose NOT to log in for testing.  Once the log-in prompt is answered, the client will request authorization from the server.
+If the client connects to the server, the user is prompted to choose to whether or not to log-in.  Reveal supports both registered and anonymous access.  In either case, a session will be created to differentiate one access from all others.  In the default configuration there will be no users registered in the database, so it is advised to choose NOT to log in for testing.  Once the log-in prompt is answered, the client will request authorization from the server.
 
 If authorization is granted, the client will present a menu of the set of scenarios available.  Currently there is one sample available 'grasping a block with an industrial arm' assuming you have followed the instructions under [Seeding Example Data](#markdown-header-seeding-example-data).
 
-After selecting a scenario the client will allow the user to design the experiment.  The experimental design consists of selecting a dynamics engine (for Gazebo), setting the time step, setting how the intermediate trials to ignore, and tuning the scenario parameters.
+After selecting a scenario the client will allow the user to design the experiment.  The experimental design consists of selecting a dynamics engine (for Gazebo), setting the time step, setting how many intermediate trials to ignore, and tuning the scenario parameters.
 
-Gazebo currently supports four dynamics engines: ODE, Bullet, DART, and Sim Body.  When designing a Gazebo experimental configuration, Reveal will prompt the user to select which dynamics of these engines to use.  Note: Development has focused primarily on ODE and testing has indicated issues in the interfaces for other dynamics engines which will require additional testing with the current version of Gazebo.
+Gazebo currently supports four dynamics engines: ODE, Bullet, DART, and SimBody.  When designing a Gazebo experimental configuration, Reveal will prompt the user to select which of these dynamics engines to use.  Note: Development has focused primarily on ODE and testing has indicated issues in the interfaces for other dynamics engines which will require additional testing with the current version of Gazebo.
 
 After selecting dynamics, the user is allowed to configure the other Reveal dedicated experimental parameters, 'time step' and 'the number of trials to ignore before resetting to trial state'.  
 
@@ -270,6 +273,10 @@ The 'number of trials to ignore' option allows an experiment to evolve and show 
 
 The next prompt will ask the user whether or not they would like to tune the experiment.  Currently, either selection will cause the client to begin simulation; however, tuning can be accomplished simply be editing the package directly.  This prompt is primarily a reminder for future determination of how the system will interactively support tuning.  Several ideas have been discussed including users submitting a document describing tuning and building an interactive, programmatic tuning interface.  The first requires the honor system and the second requires extensive development.
 
-After following the prompts, the client copies the package source into a temporary directory, compiles the package and launches the simulation.  Once the simulation has completed, the client should prompt the user to choose whether or not to run another experiment.  Note: Detecting the signal for simulator termination is somewhat erratic and this menu appears very reliably sometimes and sometimes very irregularly.
+After following the prompts, the client copies the package source into a temporary directory, compiles the package and launches the simulation.  Once the simulation has completed, the client should prompt the user to choose whether or not to run another experiment.  Note: Detecting the signal for simulator termination is somewhat erratic and this menu appears very reliably sometimes and sometimes very irregularly.  If the reveal client reports the following: 
+```
+AL lib: (WW) alcCloseDevice: Releasing context 0xa0add18
+```
+The experiment has completed and it is safe to use Ctrl-C to terminate the process with no side effects.  
 
 ## 'Review' Visualization  
