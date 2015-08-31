@@ -190,7 +190,7 @@ In addition to model definitions, a world configuration needs to be defined.  It
 ```
 The world configuration includes references to model definitions and specific settings for the available dynamics engines.
 
-To make a Reveal compatible world definition file, copy the **gazebo.world** file to another file named **reveal.world** and add an additional reference to the Reveal monitor plugin.  The Reveal monitor should be provided with the models that will be manipulated and recorded by Reveal.  It is not necessary to understand how the monitor works for scenario development beyond providing the relevant models.  *For Gazebo, the reveal.world file drives the simulation, so it must be present for a scenario to operate properly*.
+To make a Reveal compatible world-definition file, copy the **gazebo.world** file to another file named **reveal.world** and add an additional reference to the Reveal monitor plugin within the world element.  The Reveal monitor should be provided with the models that will be manipulated and recorded by Reveal.  It is not necessary to understand how the monitor works for scenario development beyond providing the relevant models.  *For Gazebo, the reveal.world file drives the simulation, so it must be present for a scenario to operate properly*.
 
 ```
 ...
@@ -201,9 +201,9 @@ To make a Reveal compatible world definition file, copy the **gazebo.world** fil
 ```
 
 ## Controller Development
-The controller itself is defined so as to be simulator independent, so that as nnew simulators are interfaced, the controller code can be easily reused.  This helps prevent introducing non-standard approaches by developers adding in support for new simulators.
+The controller itself is defined to be simulator independent, so that as new simulators are interfaced with the scenario the controller code can be easily reused.  This helps prevent introducing non-standard approaches by developers adding in support for new simulators.
 
-In Gazebo, controllers inserted into the simulator through the ModelPlugin interface.  For example, in the above world definition the pendulum model plugin is compiled into a library named **libgz-plugin.so** which is implemented in **plugin.cpp** which is found in the gazebo directory.  
+In Gazebo, controllers interact with the simulator through the ModelPlugin interface.  For example, in the above world-definition the pendulum model plugin is compiled into a library named **libgz-plugin.so** which is implemented in **plugin.cpp**.  plugin.cpp is defined in the gazebo directory.  
 
 ### Gazebo Plugin Implementation
 ```
@@ -295,6 +295,8 @@ GZ_REGISTER_MODEL_PLUGIN( plugin_c )
 //-----------------------------------------------------------------------------
 ```
 ### Controller Implementation
+As stated, the controller implementation is simulator agnostic.  The controller is interfaced using maps.  The map keys coincide with the link and joint names defined in the model definitions.
+
 ```
 #include <string>
 #include <map>
@@ -314,9 +316,9 @@ void get_control( double time, std::map<std::string,double> position, std::map<s
 }
 ```
 
-The **get_initial_velocity(...)** function returns the starting velocities of the system through the velocity map parameter.  Joints in the system are mapped using the joint name defined by the model configuration.
+The **get_initial_velocity(...)** function returns the starting velocities of the system joints through the velocity map parameter.  Joints in the system are mapped using the joint name defined in the model configuration.
 
-The **get_control(...)** function returns the computed controls through the force map parameter given the current virtual time, the current joint positions, and the current joint velocities.  The time parameter is an input value equal to the current virtual time of simulation.  The position parameter is an input map associating all the joints in the system by their joint names to their current joint positions.  The velocity parameter is an input map associating all the joints in the system by their joint names to their current joint velocities.
+The **get_control(...)** function returns the computed controls through the force map parameter given the current virtual time, the current joint positions, and the current joint velocities.  The time parameter is an input value equal to the current virtual time of simulation.  The position parameter is an input map associating all the system joints by joint name to current joint positions.  The velocity parameter is an input map associating all system joints by joint name to current joint velocities.
 
 ## CMake Configuration
 
