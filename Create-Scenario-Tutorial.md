@@ -299,25 +299,23 @@ GZ_REGISTER_MODEL_PLUGIN( plugin_c )
 #include <map>
 
 //-----------------------------------------------------------------------------
-/// returns the initial velocity of all joints
-/// @param dq the map containing joint names mapped to initial velocities
-void get_initial_velocity( std::map<std::string,double>& dq ) {
+void get_initial_velocity( std::map<std::string,double>& velocity ) {
 
   // the starting velocity for the pivot joint is zero
-  dq.insert( std::pair<std::string, double>( "pivot_joint", 0.0 ) );
+  velocity.insert( std::pair<std::string, double>( "pivot_joint", 0.0 ) );
 }
 
 //-----------------------------------------------------------------------------
-/// controller - computes controls given current position and velocity
-/// @param t the time at which to calculate the control
-/// @param pos the map of joint positions mapped to the joint name
-/// @param vel the map of joint velocities mapped to the joint name
-/// @param force the map returned containing the joint torques mapped joint name
-void get_control( double t, std::map<std::string,double> pos, std::map<std::string,double> vel, std::map<std::string, double>& force ) {
+void get_control( double time, std::map<std::string,double> position, std::map<std::string,double> velocity, std::map<std::string, double>& force ) {
 
+  // this example has no control, so map a null control for the pivot joint
   force.insert( std::pair<std::string,double>("pivot_joint", 0.0) );  
 }
 ```
+
+The **get_initial_velocity** function returns the starting velocities of the system through the velocity map parameter.  Joints in the system must be mapped using the joint name defined in the model configuration.
+
+The **get_control** function returns the computed controls through the force map parameter given the current virtual time, the current joint positions, and the current joint velocities.  The time parameter is an input value equal to the current virtual time of simulation.  The position parameter is an input map associating all the joints in the system by their joint names to their current joint positions.  The velocity parameter is an input map associating all the joints in the system by their joint names to their current joint velocities.
 
 ##Analyzer Development
 The analyzer is defined so as to be simulator independent.
