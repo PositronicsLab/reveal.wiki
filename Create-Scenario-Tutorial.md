@@ -7,19 +7,19 @@ Reveal scenarios are encapsulated in *packages*.  A Reveal package consists of t
 Within a package directory, there are two folders, **scenario** and **analyzers**.  The scenario directory contains all the configuration files necessary to support running the scenario in simulation while the analyzers directory contains the analyzers defined for a given scenario.
 
 ## Scenario Files
-The structure of the scenario directory allows for the future addition of implementations in other simulators.  A typical scenario with Gazebo support has the following directory structure:
+The structure of the scenario directory allows for the future addition of interfaces to other simulators.  A typical scenario with Gazebo support has the following directory structure:
 ```
 build  CMakeLists.txt  controller.h  data  gazebo  models
 ```
 Any controllers for the scenario are implemented in the scenario root directory so that other simulators can easily locate and reference the same codebase.  In the pendulum example, **controller.h** contains the controller implementation.
 
-The models directory contains the model definitions for the simulation.  The models directory is itself subdivided into sdf and urdf directories where model definitions in those formats are stored in their respective directories.  *Currently, sdf is the assumed model specification but urdf has been tested and can be easily supported*.  It is recommended that models defined for Reveal should be prefixed by a reveal label so as to eliminate any confusion for simulators between common models and reveal models.
+The models directory contains the model definitions for the simulation.  The models directory is itself subdivided into **sdf** and **urdf** directories where model definitions in those formats are stored in respective directories.  *Currently, sdf is the assumed model specification but urdf has been tested and can be easily supported*.  It is recommended that models defined for Reveal should be prefixed by a reveal label so as to eliminate any confusion for simulators between common models and reveal models.
 
-The data directory is optional and reserves a location to develop any source code used to generate scenario data from a principled approach rather than by acquiring data directly from simulation or by real-world experimentation.  To gather data from real-world experimental data or from simulation, an import utility is provided.
+The data directory is optional and reserves a location to develop any source intended to generate scenario data using a principled approach rather than by acquiring data directly from simulation or by real-world experimentation.  To gather data from real-world experimental data or from simulation, a Reveal import utility is available.
 
-Reveal uses cmake to build scenarios on demand.  The CMakeLists.txt in the scenario directory primarily directs the build system to relevant subdirectories.  
+Reveal uses cmake to build scenarios on demand.  The CMakeLists.txt in the scenario directory primarily copies configurations into the build directory and directs the build system to relevant simulator interface directories.  
 
-The build directory is optional and can be used to execute the scenario for testing purposes.  Reveal builds out of source, so it is advised to never build in the source directory.
+The build directory is optional but is recommended as a means of testing the scenario.  Reveal automatically builds packages out of source, so it is advised to never build in the source directory.
 
 ## Analyzer Files
 
@@ -190,14 +190,10 @@ In addition to model definitions, a world configuration needs to be defined.  It
 ```
 The world configuration includes references to model definitions and specific settings for the available dynamics engines.
 
-To make a Reveal compatible world definition file, copy the **gazebo.world** file defined above to another file named **reveal.world** and add an additional reference to the Reveal monitor plugin.  The Reveal monitor should be provided with the models that will be manipulated and recorded by Reveal.  It is not necessary to understand how the monitor works for scenario development beyond providing the relevant models.
+To make a Reveal compatible world definition file, copy the **gazebo.world** file to another file named **reveal.world** and add an additional reference to the Reveal monitor plugin.  The Reveal monitor should be provided with the models that will be manipulated and recorded by Reveal.  It is not necessary to understand how the monitor works for scenario development beyond providing the relevant models.  *For Gazebo, the reveal.world file drives the simulation, so it must be present for a scenario to operate properly*.
 
 ```
-    <gui>
-      <camera name='user_camera'>
-        <pose>2.40589 1.41487 2.42008 -1.63904e-18 0.551643 -2.54699</pose>
-        <view_controller>orbit</view_controller>
-      </camera>
+...
     </gui>
     <plugin name="world-plugin" filename="libreveal-gz-monitor.so">
       <models>pendulum</models>
