@@ -2,10 +2,10 @@ A package consists of a scenario definition, a set of simulator agnostic control
 
 The following tutorial focuses on building a new Gazebo based scenario for Reveal.  This scenario describes a simple pendulum acting under the influence of gravity with no control input.  The pendulum has a frictionless pivot, a massless rod and a massive bob.  The pendulum will start at an angle outside of its equilibrium positions and as the scenario evolves the pendulum will oscillate back and forth due to gravity without losing energy.  
 
-# Directory Structure
+# File Structure
 Within a package directory, there are two folders, **scenario** and **analyzers**.  The scenario directory contains all the configuration files necessary to support running the scenario in simulation while the analyzers directory contains the analyzers defined for a given scenario.
 
-# Scenario Configuration
+## Scenario Files
 The structure of the scenario directory allows for the future addition of implementations in other simulators.  A typical scenario directory has the following structure:
 ```
 build  CMakeLists.txt  controller.h  data  gazebo  models
@@ -19,6 +19,10 @@ Reveal uses cmake to build scenarios on demand.  The CMakeLists.txt in the scena
 The build directory is optional and can be used to execute the scenario for testing purposes.  Reveal builds out of source, so it is advised to never build in the source directory.
 
 Any controllers should be implemented in the scenario directory so that the controller implementation can be shared among all simulators.  In the above example, **controller.h** contains the implementation of the pendulum controller.
+
+## Analyzer Files
+
+# Scenario Development
 
 ## Scenario Definition
 The first step is to develop the scenario definition and models.  The following an example sdf definition for a frictionless pendulum.
@@ -204,7 +208,7 @@ The controller itself is defined so as to be simulator independent, so that as n
 
 In Gazebo, controllers inserted into the simulator through the ModelPlugin interface.  For example, in the above world definition the pendulum model plugin is compiled into a library named **libgz-plugin.so** which is implemented in **plugin.cpp** which is found in the gazebo directory.  
 
-## Plugin Implementation
+### Gazebo Plugin Implementation
 ```
 #include <gazebo/gazebo.hh>
 #include <gazebo/common/Plugin.hh>
@@ -293,7 +297,7 @@ GZ_REGISTER_MODEL_PLUGIN( plugin_c )
 } // namespace gazebo
 //-----------------------------------------------------------------------------
 ```
-## Controller Implementation
+### Controller Implementation
 ```
 #include <string>
 #include <map>
