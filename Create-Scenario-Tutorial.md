@@ -1,7 +1,7 @@
 # Introduction
-A package consists of a scenario definition, a set of simulator agnostic controllers, simulator specific plugins to interface the agnositic controllers with simulators, and a set of analyzers to assess the simulation performance.
+The following tutorial focuses on building a new Gazebo based scenario for Reveal.  This scenario describes a simple pendulum acting under the influence of gravity with no control input.  The pendulum has a frictionless pivot, a massless rod and a massive bob.  The pendulum will start at a pivot angle offset from any equilibrium positions and as the scenario evolves the pendulum will oscillate back and forth due to gravity without losing energy.  
 
-The following tutorial focuses on building a new Gazebo based scenario for Reveal.  This scenario describes a simple pendulum acting under the influence of gravity with no control input.  The pendulum has a frictionless pivot, a massless rod and a massive bob.  The pendulum will start at an angle outside of its equilibrium positions and as the scenario evolves the pendulum will oscillate back and forth due to gravity without losing energy.  
+A package consists of a scenario definition, a set of simulator agnostic controllers, simulator specific plugins to interface the agnositic controllers with simulators, and a set of analyzers to assess the simulation performance.
 
 # Package File Structure
 Within a package directory, there are two folders, **scenario** and **analyzers**.  The scenario directory contains all the configuration files necessary to support running the scenario in simulation while the analyzers directory contains the analyzers defined for a given scenario.
