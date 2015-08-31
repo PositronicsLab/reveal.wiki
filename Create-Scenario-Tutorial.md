@@ -313,9 +313,9 @@ void get_control( double time, std::map<std::string,double> position, std::map<s
 }
 ```
 
-The **get_initial_velocity** function returns the starting velocities of the system through the velocity map parameter.  Joints in the system must be mapped using the joint name defined in the model configuration.
+The **get_initial_velocity(...)** function returns the starting velocities of the system through the velocity map parameter.  Joints in the system must be mapped using the joint name defined in the model configuration.
 
-The **get_control** function returns the computed controls through the force map parameter given the current virtual time, the current joint positions, and the current joint velocities.  The time parameter is an input value equal to the current virtual time of simulation.  The position parameter is an input map associating all the joints in the system by their joint names to their current joint positions.  The velocity parameter is an input map associating all the joints in the system by their joint names to their current joint velocities.
+The **get_control(...)** function returns the computed controls through the force map parameter given the current virtual time, the current joint positions, and the current joint velocities.  The time parameter is an input value equal to the current virtual time of simulation.  The position parameter is an input map associating all the joints in the system by their joint names to their current joint positions.  The velocity parameter is an input map associating all the joints in the system by their joint names to their current joint velocities.
 
 ##Analyzer Development
 The analyzer is defined so as to be simulator independent.
