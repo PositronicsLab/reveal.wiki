@@ -7,10 +7,12 @@ Reveal scenarios are encapsulated in *packages*.  A Reveal package consists of t
 Within a package directory, there are two folders, **scenario** and **analyzers**.  The scenario directory contains all the configuration files necessary to support running the scenario in simulation while the analyzers directory contains the analyzers defined for a given scenario.
 
 ## Scenario Files
-The structure of the scenario directory allows for the future addition of implementations in other simulators.  A typical scenario directory has the following structure:
+The structure of the scenario directory allows for the future addition of implementations in other simulators.  A typical scenario with Gazebo support has the following directory structure:
 ```
 build  CMakeLists.txt  controller.h  data  gazebo  models
 ```
+Any controllers for the scenario are implemented in the scenario root directory so that other simulators can easily locate and reference the same codebase.  In the pendulum example, **controller.h** contains the controller implementation.
+
 The models directory contains the model definitions for the simulation.  The models directory is itself subdivided into sdf and urdf directories where model definitions in those formats are stored in their respective directories.  *Currently, sdf is the assumed model specification but urdf has been tested and can be easily supported*.  It is recommended that models defined for Reveal should be prefixed by a reveal label so as to eliminate any confusion for simulators between common models and reveal models.
 
 The data directory is optional and reserves a location to develop any source code used to generate scenario data from a principled approach rather than by acquiring data directly from simulation or by real-world experimentation.  To gather data from real-world experimental data or from simulation, an import utility is provided.
@@ -18,8 +20,6 @@ The data directory is optional and reserves a location to develop any source cod
 Reveal uses cmake to build scenarios on demand.  The CMakeLists.txt in the scenario directory primarily directs the build system to relevant subdirectories.  
 
 The build directory is optional and can be used to execute the scenario for testing purposes.  Reveal builds out of source, so it is advised to never build in the source directory.
-
-Any controllers should be implemented in the scenario directory so that the controller implementation can be shared among all simulators.  In the above example, **controller.h** contains the implementation of the pendulum controller.
 
 ## Analyzer Files
 
