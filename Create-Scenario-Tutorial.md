@@ -236,7 +236,25 @@ The **get_initial_velocity(...)** function returns the starting velocities of th
 The **get_control(...)** function returns the computed controls through the force map parameter given the current virtual time, the current joint positions, and the current joint velocities.  The time parameter is an input value equal to the current virtual time of simulation.  The position parameter is an input map associating all the system joints by joint name to current joint positions.  The velocity parameter is an input map associating all system joints by joint name to current joint velocities.
 
 ### Scenario CMake
+```
+cmake_minimum_required(VERSION 2.8.7)
 
+#------------------------------------------------------------------------------
+option( GAZEBO "compile package with Gazebo support" ON )
+
+#------------------------------------------------------------------------------
+
+SET(LIBRARY_OUTPUT_PATH ${PROJECT_BINARY_DIR})
+SET(EXECUTABLE_OUTPUT_PATH ${PROJECT_BINARY_DIR})
+
+file( COPY ${CMAKE_CURRENT_SOURCE_DIR}/models DESTINATION ${CMAKE_BINARY_DIR} )
+
+if( GAZEBO )
+  add_subdirectory( "gazebo" )
+endif()
+
+add_subdirectory( "data" )
+```
 ## Gazebo Implementation
 In Gazebo, controllers interact with the simulator through the ModelPlugin interface.  For example, in the above world-definition the pendulum model plugin is compiled into a library named **libgz-plugin.so** which is implemented in **plugin.cpp**.  plugin.cpp is defined in the gazebo directory.  
 
