@@ -321,6 +321,38 @@ The **get_initial_velocity(...)** function returns the starting velocities of th
 The **get_control(...)** function returns the computed controls through the force map parameter given the current virtual time, the current joint positions, and the current joint velocities.  The time parameter is an input value equal to the current virtual time of simulation.  The position parameter is an input map associating all the system joints by joint name to current joint positions.  The velocity parameter is an input map associating all system joints by joint name to current joint velocities.
 
 ## CMake Configuration
+```
+cmake_minimum_required(VERSION 2.8.7)
+
+set( COMPONENT_NAME "controller" )
+project( "reveal-package-pendulum-gazebo-${COMPONENT_NAME}" )
+
+#------------------------------------------------------------------------------
+
+include_directories( .. )
+
+include( FindPkgConfig )
+if( PKG_CONFIG_FOUND )
+  pkg_check_modules( GAZEBO REQUIRED gazebo )
+endif()
+include_directories( ${GAZEBO_INCLUDE_DIRS} )
+link_directories( ${GAZEBO_LIBRARY_DIRS} )
+
+#------------------------------------------------------------------------------
+set( LIBS 
+  ${GAZEBO_LIBRARIES}
+) 
+
+#------------------------------------------------------------------------------
+add_library( gz-plugin SHARED plugin.cpp )
+target_link_libraries( gz-plugin ${LIBS} )
+
+#------------------------------------------------------------------------------
+# Copy data files
+file( COPY ${CMAKE_CURRENT_SOURCE_DIR}/manifest.xml DESTINATION ${CMAKE_CURRENT_BINARY_DIR} )
+file( COPY ${CMAKE_CURRENT_SOURCE_DIR}/gazebo.world DESTINATION ${CMAKE_CURRENT_BINARY_DIR} )
+file( COPY ${CMAKE_CURRENT_SOURCE_DIR}/reveal.world DESTINATION ${CMAKE_CURRENT_BINARY_DIR} )
+```
 
 # Analyzer Development
 The analyzer is defined so as to be simulator independent.
