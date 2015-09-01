@@ -209,8 +209,6 @@ To make a Reveal compatible world-definition file, copy the **gazebo.world** fil
 ## Controller Development
 The controller itself is defined to be simulator independent, so that as new simulators are interfaced with the scenario the controller code can be easily reused.  This helps prevent introducing non-standard approaches by developers adding in support for new simulators.
 
-In Gazebo, controllers interact with the simulator through the ModelPlugin interface.  For example, in the above world-definition the pendulum model plugin is compiled into a library named **libgz-plugin.so** which is implemented in **plugin.cpp**.  plugin.cpp is defined in the gazebo directory.  
-
 ### Controller Implementation
 As stated, the controller implementation is simulator agnostic.  The controller is interfaced using maps.  The map keys coincide with the link and joint names defined in the model definitions.
 
@@ -240,6 +238,8 @@ The **get_control(...)** function returns the computed controls through the forc
 ### Scenario CMake
 
 ## Gazebo Implementation
+In Gazebo, controllers interact with the simulator through the ModelPlugin interface.  For example, in the above world-definition the pendulum model plugin is compiled into a library named **libgz-plugin.so** which is implemented in **plugin.cpp**.  plugin.cpp is defined in the gazebo directory.  
+
 
 ### Gazebo Plugin
 ```
