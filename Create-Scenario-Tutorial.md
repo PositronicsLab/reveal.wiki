@@ -211,7 +211,37 @@ The controller itself is defined to be simulator independent, so that as new sim
 
 In Gazebo, controllers interact with the simulator through the ModelPlugin interface.  For example, in the above world-definition the pendulum model plugin is compiled into a library named **libgz-plugin.so** which is implemented in **plugin.cpp**.  plugin.cpp is defined in the gazebo directory.  
 
-### Gazebo Plugin Implementation
+### Controller Implementation
+As stated, the controller implementation is simulator agnostic.  The controller is interfaced using maps.  The map keys coincide with the link and joint names defined in the model definitions.
+
+```
+#include <string>
+#include <map>
+
+//-----------------------------------------------------------------------------
+void get_initial_velocity( std::map<std::string,double>& velocity ) {
+
+  // the starting velocity for the pivot joint is zero
+  velocity.insert( std::pair<std::string, double>( "pivot_joint", 0.0 ) );
+}
+
+//-----------------------------------------------------------------------------
+void get_control( double time, std::map<std::string,double> position, std::map<std::string,double> velocity, std::map<std::string, double>& force ) {
+
+  // this example has no control, so map a null control for the pivot joint
+  force.insert( std::pair<std::string,double>("pivot_joint", 0.0) );  
+}
+```
+
+The **get_initial_velocity(...)** function returns the starting velocities of the system joints through the velocity map parameter.  Joints in the system are mapped using the joint name defined in the model configuration.
+
+The **get_control(...)** function returns the computed controls through the force map parameter given the current virtual time, the current joint positions, and the current joint velocities.  The time parameter is an input value equal to the current virtual time of simulation.  The position parameter is an input map associating all the system joints by joint name to current joint positions.  The velocity parameter is an input map associating all system joints by joint name to current joint velocities.
+
+### Scenario CMake
+
+## Gazebo Implementation
+
+### Gazebo Plugin
 ```
 #include <gazebo/gazebo.hh>
 #include <gazebo/common/Plugin.hh>
@@ -300,33 +330,8 @@ GZ_REGISTER_MODEL_PLUGIN( plugin_c )
 } // namespace gazebo
 //-----------------------------------------------------------------------------
 ```
-### Controller Implementation
-As stated, the controller implementation is simulator agnostic.  The controller is interfaced using maps.  The map keys coincide with the link and joint names defined in the model definitions.
 
-```
-#include <string>
-#include <map>
-
-//-----------------------------------------------------------------------------
-void get_initial_velocity( std::map<std::string,double>& velocity ) {
-
-  // the starting velocity for the pivot joint is zero
-  velocity.insert( std::pair<std::string, double>( "pivot_joint", 0.0 ) );
-}
-
-//-----------------------------------------------------------------------------
-void get_control( double time, std::map<std::string,double> position, std::map<std::string,double> velocity, std::map<std::string, double>& force ) {
-
-  // this example has no control, so map a null control for the pivot joint
-  force.insert( std::pair<std::string,double>("pivot_joint", 0.0) );  
-}
-```
-
-The **get_initial_velocity(...)** function returns the starting velocities of the system joints through the velocity map parameter.  Joints in the system are mapped using the joint name defined in the model configuration.
-
-The **get_control(...)** function returns the computed controls through the force map parameter given the current virtual time, the current joint positions, and the current joint velocities.  The time parameter is an input value equal to the current virtual time of simulation.  The position parameter is an input map associating all the system joints by joint name to current joint positions.  The velocity parameter is an input map associating all system joints by joint name to current joint velocities.
-
-## CMake Configuration
+## Gazebo CMake
 ```
 cmake_minimum_required(VERSION 2.8.7)
 
@@ -359,7 +364,7 @@ file( COPY ${CMAKE_CURRENT_SOURCE_DIR}/manifest.xml DESTINATION ${CMAKE_CURRENT_
 file( COPY ${CMAKE_CURRENT_SOURCE_DIR}/gazebo.world DESTINATION ${CMAKE_CURRENT_BINARY_DIR} )
 file( COPY ${CMAKE_CURRENT_SOURCE_DIR}/reveal.world DESTINATION ${CMAKE_CURRENT_BINARY_DIR} )
 ```
-## Manifest Configuration
+## Manifest
 The **manifest.xml** file enables the Reveal build system to identify all build products required for a properly functioning scenario.  The following is the manifest for the pendulum scenario:
 ```
 <?xml version="1.0" ?>
