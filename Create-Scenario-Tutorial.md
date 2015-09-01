@@ -21,6 +21,12 @@ Reveal uses cmake to build scenarios on demand.  The CMakeLists.txt in the scena
 
 The build directory is optional but is recommended as a means of testing the scenario.  Reveal automatically builds packages out of source, so it is advised to never build in the source directory.
 
+The contents of the simulator specific implementation will vary from simulator to simulator.  For the pendulum scenario, the gazebo directory contains the following files:
+```
+CMakeLists.txt  gazebo.world  manifest.xml  plugin.cpp  reveal.world
+```
+**CMakeLists.txt**, **reveal.world**, and **manifest.xml** are required while all other files will vary depending on implementation.
+
 ## Analyzer Files
 
 # Scenario Development
@@ -353,6 +359,20 @@ file( COPY ${CMAKE_CURRENT_SOURCE_DIR}/manifest.xml DESTINATION ${CMAKE_CURRENT_
 file( COPY ${CMAKE_CURRENT_SOURCE_DIR}/gazebo.world DESTINATION ${CMAKE_CURRENT_BINARY_DIR} )
 file( COPY ${CMAKE_CURRENT_SOURCE_DIR}/reveal.world DESTINATION ${CMAKE_CURRENT_BINARY_DIR} )
 ```
+## Manifest Configuration
+The **manifest.xml** file enables the Reveal build system to identify all build products required for a properly functioning scenario.  The following is the manifest for the pendulum scenario:
+```
+<?xml version="1.0" ?>
+<Reveal>
+  <Manifest>
+    <Gazebo>
+      <World file="reveal.world" />
+      <Product file="libgz-plugin.so" type="controller" />
+    </Gazebo>
+  </Manifest>
+</Reveal>
+```
+If multiple libraries are required to execute the scenario, each should be listed individually in its own *Product* element and must include the file tag.
 
 # Analyzer Development
 The analyzer is defined so as to be simulator independent.
