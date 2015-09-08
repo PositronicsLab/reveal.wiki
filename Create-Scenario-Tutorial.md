@@ -547,20 +547,7 @@ class pendulum_c;
 typedef boost::shared_ptr<pendulum_c> pendulum_ptr;
 typedef std::vector< double > state_t;
 
-#ifdef ODEINT_RUNGEKUTTA_STEPPER
-#ifdef ODEINT_V1
-typedef boost::numeric::odeint::stepper_rk78_fehlberg< state_t, double > stepper_t;
-#elif defined( ODEINT_V2 )
 typedef boost::numeric::odeint::controlled_runge_kutta< boost::numeric::odeint::runge_kutta_cash_karp54< state_t > > stepper_t;
-#endif // ODEINT_VERSION
-
-#elif defined( ODEINT_EULER_STEPPER)
-#ifdef ODEINT_V1
-typedef boost::numeric::odeint::stepper_euler< state_t, double > stepper_t;
-#elif defined( ODEINT_V2 )
-typedef boost::numeric::odeint::euler< state_t, double, state_t, double > stepper_t;
-#endif // ODEINT_VERSION
-#endif // ODEINT_STEPPER
 
 //----------------------------------------------------------------------------
 class pendulum_c {
@@ -580,7 +567,7 @@ public:
     dq = dq_0;
   }
 
-  /// The pendulum's ode computation.  Interface for odeint integrators
+  /// The pendulum ode computation.  Interface for odeint integrators
   /// @param[in] x_0 the state before integration where x_0[0] is position and
   ///            x_0[1] is velocity
   /// @param[out] x_1 the state after integration where x_1[0] is position and 
@@ -595,19 +582,12 @@ public:
 
 ### Generator Implementation
 ```
-#define ODEINT_V2                  // odeint versioning
-#define ODEINT_RUNGEKUTTA_STEPPER  // which stepper to use
-//#define ODEINT_EULER_STEPPER
-
-//----------------------------------------------------------------------------
-
 #include "pendulum.h"
 
 #include <stdio.h>
 
 #include <reveal/core/pointers.h>
 #include <reveal/core/system.h>
-
 #include <reveal/core/model.h>
 #include <reveal/core/scenario.h>
 #include <reveal/core/analyzer.h>
@@ -615,13 +595,6 @@ public:
 #include <reveal/core/solution.h>
 
 #include <reveal/core/exporter.h>
-
-#ifdef DB_DIRECT_INSERT
-#ifndef _REVEAL_SERVER_SERVER_H_
-#define _REVEAL_SERVER_SERVER_H_
-#endif // _REVEAL_SERVER_SERVER_H_
-#include <reveal/db/database.h>
-#endif  // DB_DIRECT_INSERT
 
 //----------------------------------------------------------------------------
 // Constants
@@ -643,19 +616,11 @@ double _end_time = 10.0;
 // Variables
 pendulum_ptr _pendulum;                //< the pendulum ODEs
 
-#if defined( ODEINT_V1 )
-stepper_t _stepper;                    //< odeint version 1 stepper structure
-#endif
-
 Reveal::Core::scenario_ptr _scenario;  //< scenario definition
 Reveal::Core::analyzer_ptr _analyzer;  //< analyzer definition
 
 /// exporter writes all scenario data to a compatible Reveal import format
 Reveal::Core::exporter_c _exporter;    
-
-#ifdef DB_DIRECT_INSERT
-boost::shared_ptr<Reveal::DB::database_c> _db;  //< the local reveal database
-#endif // DB_DIRECT_INSERT
 
 /// Accurate time spec to correct error from inaccurate floating point addition
 long _sec;      //< seconds portion of current time
@@ -861,49 +826,17 @@ bool init( void ) {
   _sec = 0;
   _nsec = 0;
 
-#if defined( ODEINT_V1 )
-  // initialize integrators
-  // ODEINT_V1 requires the integrator to be setup before use
-  state_t x( 2 );
-  _stepper.adjust_size( x );
-#endif
-
   // get the scenario and analyzer definitions
   _scenario = define_scenario();
   _analyzer = define_analyzer( _scenario );
-
-#ifdef DB_DIRECT_INSERT
-  // if the data is being directly inserted into the database, open the db
-  _db = boost::shared_ptr<Reveal::DB::database_c>( new Reveal::DB::database_c() );
-  if( !_db->open() ) {
-    printf( "ERROR: failed to open database\n" );
-    return false;
-  }
-
-  // then insert the scenario and analyzer records
-  if( _db->insert( _scenario ) != Reveal::DB::database_c::ERROR_NONE ) {
-    printf( "ERROR: failed to insert scenario into database\n" );
-    _db->close();
-    return false;
-  }
-  if( _db->insert( _analyzer ) != Reveal::DB::database_c::ERROR_NONE ) {
-    printf( "ERROR: failed to insert analyzer into database\n" );
-    _db->close();
-    // Note: if this fails, scenario transaction is not rolled back
-    return false;
-  }
-#endif // DB_DIRECT_INSERT
 
   return true;
 }
 
 //----------------------------------------------------------------------------
-/// Cleans up all components that expect a clean exit
+/// Clean up all components that require a clean exit
 void shutdown( void ) {
-#ifdef DB_DIRECT_INSERT
-  // close the database
-  _db->close();
-#endif // DB_DIRECT_INSERT
+
 }
 
 //----------------------------------------------------------------------------
@@ -922,11 +855,7 @@ void step( double dt, double t0, double& t1 ) {
   t1 = t0 + dt;
 
   // integrate
-#if defined( ODEINT_V1 )
-  _stepper.do_step( *_pendulum.get(), x, t0, dt );
-#elif defined( ODEINT_V2 )
   boost::numeric::odeint::integrate_adaptive( stepper_t(), *_pendulum.get(), x, t0, t1, dt );
-#endif
 
   // update the pendulum state data structure from the odeint computed state
   _pendulum->q = x[0];
@@ -974,9 +903,6 @@ int main( void ) {
 
   // write initial state
   _exporter.write( initial_state );
-#ifdef DB_DIRECT_INSERT
-  _db->insert( initial_state );
-#endif // DB_DIRECT_INSERT
 
   // simulate until the end time is reached
   while( t <= _end_time ) {
@@ -997,19 +923,10 @@ int main( void ) {
     // write the trial and solution
     _exporter.write( trial );
     _exporter.write( solution );
-#ifdef DB_DIRECT_INSERT
-    _db->insert( trial );
-    _db->insert( solution );
-#endif // DB_DIRECT_INSERT
 
     // output the state for debugging
     std::cout << t << " " << _pendulum->q << " " << _pendulum->dq << std::endl;
   }
-
-#ifdef DB_DIRECT_INSERT
-  /// clean up
-  _db->close();
-#endif // DB_DIRECT_INSERT
 
   // report success and exit cleanly
   printf( "Data generation succeeded\n" );
