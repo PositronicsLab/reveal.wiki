@@ -263,11 +263,26 @@ In Gazebo, controllers interact with the simulator through the ModelPlugin inter
 ```
 #include <gazebo/gazebo.hh>
 #include <gazebo/common/Plugin.hh>
-#include <gazebo/common/Event.hh>
 #include <gazebo/common/common.hh>
 #include <gazebo/physics/physics.hh>
 
 #include <controller.h>
+
+//-----------------------------------------------------------------------------
+#define PI 3.14159265358979323846
+
+//-----------------------------------------------------------------------------
+// Set the extern'd variables required by controller.h
+
+// open parameters
+double position_gain = 5.0;
+double velocity_gain = 1.0;
+
+// experiment parameters
+double initial_time = 0.0;
+double final_time = 10.0;
+double initial_position = 0.0;
+double final_position = PI;
 
 //-----------------------------------------------------------------------------
 namespace gazebo {
@@ -277,10 +292,9 @@ class plugin_c : public ModelPlugin {
 private:
   event::ConnectionPtr _preupdateConnection; //< controls applied before update
 
-  physics::WorldPtr _world;  //< enables querying world state parameters
-  physics::ModelPtr _model;  //< enables querying model for components
-
-  physics::JointPtr _pivot;  //< enables querying and updating joint directly
+  physics::WorldPtr _world;  //< to query world state
+  physics::ModelPtr _model;  //< to query model state
+  physics::JointPtr _pivot;  //< to get state and set controls of pivot joint
 
 public:
   //---------------------------------------------------------------------------
@@ -290,54 +304,77 @@ public:
   //---------------------------------------------------------------------------
   /// Destructor
   virtual ~plugin_c( void ) {
-    // disconnect any callbacks
+    // unregister the update callback
     event::Events::DisconnectWorldUpdateBegin( _preupdateConnection );
+  }
+
+  //---------------------------------------------------------------------------
+  /// validates that the scenario loaded matches the references expected and
+  /// sets any link and joint references for ease of use later
+  /// @return true if validation succeeded OR false if validation failed
+  bool validate( void ) {
+    // locate the pivot joint in the model
+    _pivot = _model->GetJoint( "pivot_joint" );
+
+    // if any of the pointers are nothing then validation fails
+    if( !( _world && _model && _pivot ) ) return false;
+
+    // otherwise the configuration is valid
+    return true;
   }
 
   //---------------------------------------------------------------------------
   /// Initializes the controller.  Fulfills the gazebo ModelPlugin interface
   virtual void Load( physics::ModelPtr model, sdf::ElementPtr sdf ) {
 
-    // get the model and world references
+    // get model and world references
     _model = model;
     _world = model->GetWorld();
 
-    // get references to all components necessary to the controller
-    _pivot = _model->GetJoint( "pivot_joint" );
+    // validate the configuration
+    if( !validate( ) ) {
+      std::cerr << "Unable to validate model in plugin" << std::endl;
+      std::cerr << "ERROR: Plugin failed to load" << std::endl;
+      return;
+    }
 
     // get the starting velocity for the joints from the controller
     std::map<std::string, double> dq;
     get_initial_velocity( dq );
   
     // set the starting velocity for the joints from the controller data
-    _pivot->SetVelocity(0, dq.find("pivot_joint")->second);
+    _pivot->SetVelocity( 0, dq.find("pivot_joint")->second );
 
-    // register any callbacks
+    // register the gazebo callback
     _preupdateConnection = event::Events::ConnectWorldUpdateBegin(
       boost::bind( &plugin_c::Preupdate, this ) );
+
+    // -- FIN --
+    std::cerr << "controller has initialized" << std::endl;
   }
 
   //---------------------------------------------------------------------------
-  /// Registered as the WorldUpdateBegin callback function for the ModelPlugin.
-  /// Reads the current state, generates controls through controller 
-  /// implementation, and applies controls to corresponding joints
+  /// Registered as the Gazebo WorldUpdateBegin function for the ModelPlugin.
+  /// Gets current state from the updated model, computes controls by calling
+  /// the controller, and applies those controls to corresponding joints.
   virtual void Preupdate( ) {
-    // define position, velocity and control maps used in controller interface
-    std::map<std::string, double> q, dq, u;
 
-    // get the current time
-    double t = _world->GetSimTime().Double();
+    double t = _world->GetSimTime().Double(); // get the current virtual time 
 
-    // map joints to their joint positions
+    std::map<std::string, double> q;          // map for position state
+    std::map<std::string, double> dq;         // map for velocity state
+    std::map<std::string, double> u;          // map for controls
+
+    // map in the positions relevant to control code
     q.insert( std::pair<std::string,double>("pivot_joint", _pivot->GetAngle(0).Radian() ) );
 
-    // map joints to their joint velocities
+    // map in the velocities relevant to control code
     dq.insert( std::pair<std::string,double>("pivot_joint", _pivot->GetVelocity(0) ) );
 
-    // compute controls using the controller
+    // let controller compute controls
     get_control( t, q, dq, u );
 
-    // apply the control forces
+    // apply the forces
     _pivot->SetForce( 0, u.find("pivot_joint")->second );
   }
 };
