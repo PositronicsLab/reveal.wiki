@@ -46,6 +46,7 @@ In the file system frameworks presented below, directories are denoted with a tr
 |----<model plugin definitions>
 ```
 
+```
 ### Analyzer Framework
 <root package path>
 |-<package directory>/
@@ -53,7 +54,7 @@ In the file system frameworks presented below, directories are denoted with a tr
 |---<named directory>/
 |----CMakeLists.txt
 |----<analyzer implementation>
-
+```
 
 ### Comprehensive Framework
 ```
