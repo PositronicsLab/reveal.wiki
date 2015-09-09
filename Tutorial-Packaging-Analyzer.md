@@ -1,5 +1,6 @@
 The analyzer is defined so as to be simulator independent.
 ## Analyzer Implementation
+[Reference](https://github.com/PositronicsLab/reveal_packages/blob/master/pendulum/analyzers/pivot_angle/analyzer.cpp)
 ```
 #include <stdio.h>
 #include <cmath>
@@ -100,3 +101,6 @@ error_e analyze( Reveal::Core::solution_set_ptr input, Reveal::Core::analysis_pt
 } // extern "C"
 //-----------------------------------------------------------------------------
 ```
+
+# Next
+Continue with [Package Data](Tutorial-Packaging-Data).
