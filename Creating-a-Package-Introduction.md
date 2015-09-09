@@ -4,14 +4,26 @@ The following tutorial focuses on creating a new Reveal *package* or *scenario* 
 
 Reveal scenarios are encapsulated in individual *packages*.  A Reveal package consists of the scenario definition, a set of simulator agnostic controllers, simulator specific interfaces bridging the agnositic controllers, and a set of analyzers designed to objectively assess simulation performance for the associated scenario.  A scenario also requires a set of baseline model data to be used for comparative performance assessment.
 
-# Package File Structure
+# Package Directory Structure
 
-A package is maintained in a directory structure relative to the REVEAL_PACKAGES_PATH [environment variable](Home#environmental-configuration)
+A package is maintained in a directory structure relative to the REVEAL_PACKAGES_PATH [environment variable](Home#environmental-configuration) which in the following examples will be denoted as **<root package path>**.  Each package resides in its own subdirectory of the <root package path> and will be denoted as **<package directory>**.  Each package contains a **scenario** and an **analyzers** subdirectory.  The scenario subdirectory contains any models, controllers, simulator interfaces, and data generators supporting the package.  The analyzers subdirectory contains the set of analyzers defined for the package.
+
+In the file system skeletons presented below, directories will be **bolded** to easily distinguish them from files.
+
+## Basic Package Framework
+```
+**<root package path>**
+|-**<package directory>**
+|--**scenario**
+|--**analyzers**
+```
+
+
 
 ```
-<packages root directory>
-|-<package name>
-|--controller
+<root package path>
+|-<package directory>
+|--scenario
 |---CMakeLists.txt
 |---<controller implementations>
 |---gazebo
