@@ -1,5 +1,9 @@
+## The Scenario
+This tutorial will describe developing Reveal scenario interfaced with Gazebo that simulates the dynamics of a simple pendulum acting solely under the influence of gravity.  The pendulum has a frictionless pivot, a massless rod and a massive bob.  The pendulum is started at an angle where the rod is orthogonal to the axis drawn between its equilibrium positions, *i.e.* if the pendulum was a clock then the bob would start at 3 o'clock.  As the scenario evolves the pendulum should oscillate back and forth subject only to the force of gravity.  
 
-## Scenario Definition
+A controller is not strictly necessary for this scenario, but the simple pendulum does provide enough of a basis to fully describe the requirements and process necessary to create a Reveal scenario.  In the case of the controller, the control code will still read state and compute null controls to demonstrate data exchange across the Gazebo simulator-Reveal controller interface.
+
+### Scenario Definition
 The first step is to develop the scenario definition and models.  The following an example sdf definition for a frictionless pendulum.
 ```
 <?xml version="1.0" ?>
@@ -187,15 +191,16 @@ As stated, the controller implementation is simulator agnostic.  The controller 
 //-----------------------------------------------------------------------------
 void get_initial_velocity( std::map<std::string,double>& velocity ) {
 
-  // the starting velocity for the pivot joint is zero
-  velocity.insert( std::pair<std::string, double>( "pivot_joint", 0.0 ) );
+  velocity.insert( std::pair<std::string,double>("pivot_joint", 0.0) );
 }
 
 //-----------------------------------------------------------------------------
-void get_control( double time, std::map<std::string,double> position, std::map<std::string,double> velocity, std::map<std::string, double>& force ) {
+void get_control( double t, std::map<std::string,double> position, std::map<std::string,double> velocity, std::map<std::string, double>& force ) {
 
-  // this example has no control, so map a null control for the pivot joint
-  force.insert( std::pair<std::string,double>("pivot_joint", 0.0) );  
+  double q = position.find( "pivot_joint" )->second;
+  double dq = velocity.find( "pivot_joint" )->second;
+
+  force.insert( std::pair<std::string,double>( "pivot_joint", 0.0 ) );  
 }
 ```
 
@@ -386,5 +391,5 @@ The **manifest.xml** file enables the Reveal build system to identify all build 
 ```
 If multiple libraries are required to execute the scenario, each should be listed individually in its own *Product* element and must include the file tag.
 
-# Next
+## Next
 Continue with [Developing the Analyzer](Developing-the-Analyzer).
