@@ -1,8 +1,13 @@
-The following tutorial focuses on building a new Gazebo based scenario for Reveal.  This scenario describes a simple pendulum acting under the influence of gravity with no control input.  The pendulum has a frictionless pivot, a massless rod and a massive bob.  The pendulum will start at a pivot angle offset from any equilibrium positions and as the scenario evolves the pendulum should oscillate back and forth subject only to the force of gravity.  
+The following tutorial focuses on creating a new Reveal *package* or *scenario* with support for simulating the scenario in Gazebo.  The tutorial will describe the package structure as well as the processes of defining a scenario, implementing controllers and analyzers, and importing data into the Reveal database.
 
-Reveal scenarios are encapsulated in *packages*.  A Reveal package consists of the scenario definition, a set of simulator agnostic controllers, simulator specific interfaces for the agnositic controllers, and a set of analyzers designed to objectively assess simulation performance for the associated scenario.
+# Reveal Packages
+
+Reveal scenarios are encapsulated in individual *packages*.  A Reveal package consists of the scenario definition, a set of simulator agnostic controllers, simulator specific interfaces bridging the agnositic controllers, and a set of analyzers designed to objectively assess simulation performance for the associated scenario.  A scenario also requires a set of baseline model data to be used for comparative performance assessment.
 
 # Package File Structure
+
+A package is maintained in a directory structure relative to the REVEAL_PACKAGES_PATH [environment variable](Home#environmental-configuration)
+
 ```
 <packages root directory>
 |-<package name>
@@ -53,3 +58,8 @@ CMakeLists.txt  gazebo.world  manifest.xml  plugin.cpp  reveal.world
 
 # Next
 Continue with [Developing a Controller](Developing-a-Controller).
+
+# The Scenario
+This scenario describes a simple pendulum acting under the influence of gravity with no control input.  The pendulum has a frictionless pivot, a massless rod and a massive bob.  The pendulum will start at a pivot angle offset from any equilibrium positions and as the scenario evolves the pendulum should oscillate back and forth subject only to the force of gravity.  
+
+
