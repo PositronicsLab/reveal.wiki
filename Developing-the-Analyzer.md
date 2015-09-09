@@ -146,7 +146,7 @@ cmake ..
 make
 ```
 
-`libanalyzer.so` should be successfully built.  Unfortunately, there is currently no easy way to directly test the analyzer without running Reveal which will require several another steps.
+`libanalyzer.so` should be successfully built.  Unfortunately, there is currently no easy way to directly test the analyzer without running Reveal which will require additional steps.
 
 ### Next
 Continue with [Gathering Scenario Data for Import](Gathering-Scenario-Data-for-Import).
