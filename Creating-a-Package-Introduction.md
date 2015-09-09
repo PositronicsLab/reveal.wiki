@@ -70,7 +70,7 @@ The `<analyzer-implementation>` must implement the [analytics plugin interface](
 A practical example of analyzer development is discussed in more detail in [Developing the Analyzer](https://github.com/PositronicsLab/reveal/wiki/Developing-the-Analyzer)
 
 ### Comprehensive Framework
-The partitioned skeletons from the above sections are consolodated here to give a complete overview of the package file system.
+The partitioned skeletons from the above sections are consolodated here to give a complete overview of the package file structure.
 
 ```
 <root-package-path>
