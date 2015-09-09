@@ -1,7 +1,20 @@
-The analyzer is defined so as to be simulator independent.
+This continues the tutorial on building a package for the simple pendulum by describing the requirements for building the pendulum analyzer.  The previous topic described development of the [Reveal scenario and Controller](Developing-a-Controller).  The analyzer presented here is very simple and produces an analysis based on the difference in joint angle between the model solution and the client experimental solution.
+
+### Analyzer Directory
+In the [Introduction](Creating-a-Package-Introduction) the general directory structure for the analyzer was described in the [Analyzer Framework](Creating-a-Package-Introduction#analyzer-framework) section.  The `<analyzer-directory>` for this analyzer is called `pivot_angle` and the `<analyzer-implementation>` is defined in `analyzer.cpp`.  Therefore, the `analyzers` directory for this example has the following file structure:
+
+```
+analyzers/
+|-pivot_angle
+|--CMakeLists.txt
+|--analyzer.cpp
+```
 
 ### Analyzer Implementation
-[Reference](https://github.com/PositronicsLab/reveal_packages/blob/master/pendulum/analyzers/pivot_angle/analyzer.cpp)
+The following is the source code the [analyzer.cpp](https://github.com/PositronicsLab/reveal_packages/blob/master/pendulum/analyzers/pivot_angle/analyzer.cpp).
+the `analyze(...)` function is the implementation of the [reveal::analytics::plugin_c interface](https://github.com/PositronicsLab/reveal/blob/master/reveal/analytics/plugin.h#L54) and able to be dynamically linked by Reveal at run time.  The other functions, `pendulum_model(...)` and `pivot_joint(...)` are module level helper functions to make locating data in the Reveal data structures easier.
+
+The full documentation of the analyzer is provided inline to make the operations as clear as possible.
 ```
 #include <stdio.h>
 #include <cmath>
@@ -104,6 +117,8 @@ error_e analyze( Reveal::Core::solution_set_ptr input, Reveal::Core::analysis_pt
 ```
 
 ### Analyzer CMake
+The analyzer is entirely independent from the scenario definition and so it must have its own build script.  The following cmake script will build the above `analyzer.cpp` as a plugin compatible to Reveal.
+
 ```
 cmake_minimum_required( VERSION 2.8.7 )
 project( reveal-analyzer-pendulum-pivot_angle )
