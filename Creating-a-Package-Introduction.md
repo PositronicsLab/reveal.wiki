@@ -3,6 +3,28 @@ The following tutorial focuses on building a new Gazebo based scenario for Revea
 Reveal scenarios are encapsulated in *packages*.  A Reveal package consists of the scenario definition, a set of simulator agnostic controllers, simulator specific interfaces for the agnositic controllers, and a set of analyzers designed to objectively assess simulation performance for the associated scenario.
 
 # Package File Structure
+```
+<root package directory>
+|-controller
+|--CMakeLists.txt
+|--<controller implementations>
+|--gazebo
+|---CMakeLists.txt
+|---reveal.world
+|---gazebo.world <optional>
+|---manifest.xml
+|---<model plugin definitions>
+|--models
+|---sdf
+|----<sdf model definitions>
+|---urdf
+|----<urdf model definitions>
+|-analyzers
+|--<named directory>
+|---CMakeLists.txt
+|---<analyzer implementation>
+```
+
 Within a package directory, there are two folders, **scenario** and **analyzers**.  The scenario directory contains all the configuration files necessary to support running the scenario in simulation while the analyzers directory contains the analyzers defined for a given scenario.
 
 ## Scenario Files
