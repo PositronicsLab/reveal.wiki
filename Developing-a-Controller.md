@@ -387,4 +387,4 @@ The **manifest.xml** file enables the Reveal build system to identify all build 
 If multiple libraries are required to execute the scenario, each should be listed individually in its own *Product* element and must include the file tag.
 
 # Next
-Continue with [Packaging the Analyzer](Tutorial-Packaging-Analyzer).
+Continue with [Developing the Analyzer](Developing-the-Analyzer).

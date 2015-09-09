@@ -103,4 +103,4 @@ error_e analyze( Reveal::Core::solution_set_ptr input, Reveal::Core::analysis_pt
 ```
 
 # Next
-Continue with [Package Data](Tutorial-Packaging-Data).
+Continue with [Gathering Scenario Data for Import](Gathering-Scenario-Data-for-Import).
