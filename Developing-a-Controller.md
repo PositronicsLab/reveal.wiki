@@ -1,10 +1,13 @@
 ## The Scenario
-This tutorial will describe developing Reveal scenario interfaced with Gazebo that simulates the dynamics of a simple pendulum acting solely under the influence of gravity.  The pendulum has a frictionless pivot, a massless rod and a massive bob.  The pendulum is started at an angle where the rod is orthogonal to the axis drawn between its equilibrium positions, *i.e.* if the pendulum was a clock then the bob would start at 3 o'clock.  As the scenario evolves the pendulum should oscillate back and forth subject only to the force of gravity.  
+This tutorial will describe developing Reveal scenario interfaced with Gazebo that simulates the dynamics of a simple pendulum acting solely under the influence of gravity.  The pendulum has a frictionless pivot, a massless rod and a massive bob.  The pendulum is started at an angle where the rod is orthogonal to the axis drawn between its equilibrium positions, *i.e.* if the pendulum was a clock the bob would start at 3 o'clock.  As the scenario evolves the pendulum should oscillate back and forth subject only to the force of gravity.  
 
 A controller is not strictly necessary for this scenario, but the simple pendulum does provide enough of a basis to fully describe the requirements and process necessary to create a Reveal scenario.  In the case of the controller, the control code will still read state and compute null controls to demonstrate data exchange across the Gazebo simulator-Reveal controller interface.
 
-### Scenario Definition
-The first step is to develop the scenario definition and models.  The following an example sdf definition for a frictionless pendulum.
+For a complete reference to the following code refer to the [Pendulum Scenario](https://github.com/PositronicsLab/reveal_packages/tree/master/pendulum/scenario) in the Reveal Packages repository.
+
+### Pendulum Model Definition
+The first step is to develop the scenario definition and models.  The following is an example sdf model definition for a frictionless pendulum.  This file is named `model.sdf` and is stored in the `models\sdf\reveal_pendulum` directory along with its associated `model.config` file.  
+
 ```
 <?xml version="1.0" ?>
 <sdf version='1.5'>
@@ -92,7 +95,11 @@ The first step is to develop the scenario definition and models.  The following 
   </model>
 </sdf>
 ```
-In addition to model definitions, a world configuration needs to be defined.  It is advised to create two world configuration files, one necessary to interface with Reveal and the other for scenario testing and possibly data generation.  The following is the example **gazebo.world** configuration file for Gazebo only.
+
+For detailed information on the sdf format, refer to [sdformat.org](http://sdformat.org/spec) and [gazebosim.org](http://gazebosim.org/)
+
+### Scenario Definition
+In addition to model definitions, a world configuration needs to be defined.  It is advised to create two world configuration files, one necessary to interface with Reveal and the other for scenario testing and possibly data generation.  The following is the example `gazebo.world` configuration file for testing with Gazebo only.
 
 ```
 <?xml version="1.0" ?>
@@ -168,7 +175,7 @@ In addition to model definitions, a world configuration needs to be defined.  It
 ```
 The world configuration includes references to model definitions and specific settings for the available dynamics engines.
 
-To make a Reveal compatible world-definition file, copy the **gazebo.world** file to another file named **reveal.world** and add an additional reference to the Reveal monitor plugin within the world element.  The Reveal monitor should be provided with the models *in a comma separated list* that will be manipulated and recorded by Reveal.  It is not necessary to understand how the monitor works for scenario development beyond providing the relevant models.  *For Gazebo, the reveal.world file drives the simulation, so it must be present for a scenario to operate properly*.
+To make a Reveal compatible world-definition file, copy the `gazebo.world` file to another file named `reveal.world` and add an additional reference to the Reveal monitor plugin within the world element following the `<gui>` element.  The Reveal monitor should be provided with the models *in a comma separated list* that will be manipulated and recorded by Reveal.  It is not necessary to understand how the monitor works for scenario development beyond providing the relevant models.  **For Gazebo, the `reveal.world` file drives the simulation, so it must be present for a scenario to operate properly in Reveal**.
 
 ```
 ...
@@ -178,11 +185,10 @@ To make a Reveal compatible world-definition file, copy the **gazebo.world** fil
     </plugin>
 ```
 
-## Controller Development
+### Controller Implementation
 The controller itself is defined to be simulator independent, so that as new simulators are interfaced with the scenario the controller code can be easily reused.  This helps prevent introducing non-standard approaches by developers adding in support for new simulators.
 
-### Controller Implementation
-As stated, the controller implementation is simulator agnostic.  The controller is interfaced using maps.  The map keys coincide with the link and joint names defined in the model definitions.
+The controller implementation is simulator agnostic and so has no references to any simulator.  Data is exchanged between the controller and the simulator-scenario interface through maps.  The map keys coincide with the link and joint names defined in the model definitions.
 
 ```
 #include <string>
@@ -204,11 +210,13 @@ void get_control( double t, std::map<std::string,double> position, std::map<std:
 }
 ```
 
-The **get_initial_velocity(...)** function returns the starting velocities of the system joints through the velocity map parameter.  Joints in the system are mapped using the joint name defined in the model configuration.
+The `get_initial_velocity(...)` function returns the starting velocities of the system joints through the velocity map parameter.  Joints in the system are mapped using the joint name defined in the model configuration.
 
-The **get_control(...)** function returns the computed controls through the force map parameter given the current virtual time, the current joint positions, and the current joint velocities.  The time parameter is an input value equal to the current virtual time of simulation.  The position parameter is an input map associating all the system joints by joint name to current joint positions.  The velocity parameter is an input map associating all system joints by joint name to current joint velocities.
+The `get_control(...)` function reads any relevant states from the `position` and `velocity` maps, computes a control, assigns the control to the `force` map given the current virtual time `t`.  The simulator-scenario implementation is responsible for reading state from the simulator, assigning states to the correct map, calling `get_control(...)`, and reading any computed `force` from the returned map.  
 
-### Scenario CMake
+### Scenario Build Script
+A cmake build script must be defined in the scenario subdirectory.  This build script will primarily copy necessary configuration files and redirect building of the necessary simulator-scenario interface to the appropriate subdirectory.
+
 ```
 cmake_minimum_required(VERSION 2.8.7)
 
@@ -225,14 +233,24 @@ file( COPY ${CMAKE_CURRENT_SOURCE_DIR}/models DESTINATION ${CMAKE_BINARY_DIR} )
 if( GAZEBO )
   add_subdirectory( "gazebo" )
 endif()
-
-add_subdirectory( "data" )
 ```
-## Gazebo Implementation
-In Gazebo, controllers interact with the simulator through the ModelPlugin interface.  For example, in the above world-definition the pendulum model plugin is compiled into a library named **libgz-plugin.so** which is implemented in **plugin.cpp**.  plugin.cpp is defined in the gazebo directory.  
 
+### Gazebo Implementation
+In Gazebo, controllers interact with the simulator through the ModelPlugin interface.  Referring back to the earlier `gazebo.world` definition, the model plugin is referenced in the `<plugin>` element of the `reveal_pendulum` reference:
+```
+    <include>
+      <uri>model://reveal_pendulum</uri>
+      <pose>0 0 0 1.57079632679 0 0</pose>
+      <plugin name='controller' filename='libgz-plugin.so'/>
+    </include>
+```
+Therefore, for this world file to load the correct model, a valid model definition for `reveal_pendulum` needs to be found in the path specified by the GAZEBO_MODEL_PATH environment variable and a compatible, compiled library named `libgz-plugin.so` needs to be found in the path specified by the GAZEBO_PLUGIN_PATH environment variable.  In this example, `libgz-plugin.so` is implemented in `plugin.cpp` which is located in the `gazebo` subdirectory.
 
 ### Gazebo Plugin
+The simulator-scenario+controller interface is bridged to Gazebo using `gazebo::ModelPlugin` interface.  The majority of code in the plugin will read state from the simulator, map state into the controller, map forces out of the controller, and set forces in the simulator.
+
+Below is the `plugin.cpp` implementation.
+
 ```
 #include <gazebo/gazebo.hh>
 #include <gazebo/common/Plugin.hh>
@@ -343,7 +361,24 @@ GZ_REGISTER_MODEL_PLUGIN( plugin_c )
 //-----------------------------------------------------------------------------
 ```
 
-## Gazebo CMake
+### Manifest
+The `manifest.xml` file enables the Reveal build system to identify all build products required for a properly functioning scenario.  The following is the manifest for the pendulum scenario:
+```
+<?xml version="1.0" ?>
+<Reveal>
+  <Manifest>
+    <Gazebo>
+      <World file="reveal.world" />
+      <Product file="libgz-plugin.so" type="controller" />
+    </Gazebo>
+  </Manifest>
+</Reveal>
+```
+If multiple libraries are required to execute the scenario, each should be listed individually in its own `Product` element and must include the `file` tag.
+
+### Gazebo CMake
+A cmake build script must be provided in the `gazebo` subdirectory to handle building the plugin.  If you note in the `scenario` level directory `CMakeLists.txt` directs the build process into this directory.  The following build script handles finding all the requirements to build `plugin.cpp` into `libgz-plugin.so` which can be used with both standalone Gazebo and Reveal wrapped around Gazebo:
+
 ```
 cmake_minimum_required(VERSION 2.8.7)
 
@@ -376,20 +411,21 @@ file( COPY ${CMAKE_CURRENT_SOURCE_DIR}/manifest.xml DESTINATION ${CMAKE_CURRENT_
 file( COPY ${CMAKE_CURRENT_SOURCE_DIR}/gazebo.world DESTINATION ${CMAKE_CURRENT_BINARY_DIR} )
 file( COPY ${CMAKE_CURRENT_SOURCE_DIR}/reveal.world DESTINATION ${CMAKE_CURRENT_BINARY_DIR} )
 ```
-## Manifest
-The **manifest.xml** file enables the Reveal build system to identify all build products required for a properly functioning scenario.  The following is the manifest for the pendulum scenario:
-```
-<?xml version="1.0" ?>
-<Reveal>
-  <Manifest>
-    <Gazebo>
-      <World file="reveal.world" />
-      <Product file="libgz-plugin.so" type="controller" />
-    </Gazebo>
-  </Manifest>
-</Reveal>
-```
-If multiple libraries are required to execute the scenario, each should be listed individually in its own *Product* element and must include the file tag.
 
-## Next
+### Testing the Scenario
+Once all of the above requirements are met, create a build directory in the `scenario` directory then execute the following commands:
+```
+cd build
+cmake ..
+make
+```
+
+If `libgz-plugin.so` is successfully built, execute the following commands from the build directory:
+```
+export GAZEBO_MODEL_PATH=$PWD/models/sdf:$GAZEBO_MODEL_PATH
+export GAZEBO_PLUGIN_PATH=$PWD:$GAZEBO_PLUGIN_PATH
+gazebo gazebo/gazebo.world
+```
+
+### Next
 Continue with [Developing the Analyzer](Developing-the-Analyzer).
