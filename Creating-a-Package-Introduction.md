@@ -6,9 +6,9 @@ Reveal scenarios are encapsulated in individual *packages*.  A Reveal package co
 
 # Package Directory Structure
 
-A package is maintained in a directory structure relative to the REVEAL_PACKAGES_PATH [environment variable](Home#environmental-configuration) which in the following examples will be denoted as `<root-package-path>`.  Each package resides in its own subdirectory of the `<root-package-path>` and will be denoted as `<package-directory>`.  The name of the `<package-directory>` is trivial but must be unique and should be somewhat relevant to the scenario within.  Each package contains a `scenario` and an `analyzers` subdirectory.  The `scenario` subdirectory contains any models, controllers, simulator interfaces, and data generators supporting the package.  The `analyzers` subdirectory contains the set of analyzers defined for the package.
+The following section will describe the directory structure of a package.  There are certain files and paths that are required for the package structure and others that are up to the package developer.  Locations that are required will be noted in detail.  In the file system frameworks presented below, directories will be denoted with a trailing slash to more easily distinguish them from files.
 
-In the file system frameworks presented below, directories are denoted with a trailing slash to more easily distinguish them from files.
+A package is maintained in a directory structure relative to the REVEAL_PACKAGES_PATH [environment variable](Home#environmental-configuration) which will be denoted as `<root-package-path>` in the following examples.  Each package resides in its own subdirectory of the `<root-package-path>` and will be denoted as `<package-directory>`.  The name of the `<package-directory>` is trivial but must be unique and should be somewhat descriptive of the scenario.  Each package contains a `scenario` and an `analyzers` subdirectory.  The `scenario` subdirectory contains all models, controllers, simulator interfaces, and data generators supporting the package.  The `analyzers` subdirectory contains the set of all analyzer implementations defined for the package.
 
 ### Basic Package Framework
 ```
@@ -46,7 +46,7 @@ scenario/
 ### Analyzer Framework
 ```
 analyzers/
-|-<named directory>/
+|-<analyzer-directory>/
 |-CMakeLists.txt
 |-<analyzer-implementation>
 ```
@@ -70,7 +70,7 @@ analyzers/
 |----urdf/
 |-----<urdf-model-definitions>
 |--analyzers/
-|---<named directory>/
+|---<analyzer-directory>/
 |----CMakeLists.txt
 |----<analyzer-implementation>
 ```
