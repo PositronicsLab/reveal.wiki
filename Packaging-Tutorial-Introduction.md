@@ -1,0 +1,31 @@
+The following tutorial focuses on building a new Gazebo based scenario for Reveal.  This scenario describes a simple pendulum acting under the influence of gravity with no control input.  The pendulum has a frictionless pivot, a massless rod and a massive bob.  The pendulum will start at a pivot angle offset from any equilibrium positions and as the scenario evolves the pendulum should oscillate back and forth subject only to the force of gravity.  
+
+Reveal scenarios are encapsulated in *packages*.  A Reveal package consists of the scenario definition, a set of simulator agnostic controllers, simulator specific interfaces for the agnositic controllers, and a set of analyzers designed to objectively assess simulation performance for the associated scenario.
+
+# Package File Structure
+Within a package directory, there are two folders, **scenario** and **analyzers**.  The scenario directory contains all the configuration files necessary to support running the scenario in simulation while the analyzers directory contains the analyzers defined for a given scenario.
+
+## Scenario Files
+The structure of the scenario directory allows for the future addition of interfaces to other simulators.  A typical scenario with Gazebo support has the following directory structure:
+```
+build  CMakeLists.txt  controller.h  data  gazebo  models
+```
+Any controllers for the scenario are implemented in the scenario root directory so that other simulators can easily locate and reference the same codebase.  In the pendulum example, **controller.h** contains the controller implementation.
+
+The models directory contains the model definitions for the simulation.  The models directory is itself subdivided into **sdf** and **urdf** directories where model definitions in those formats are stored in respective directories.  *Currently, sdf is the assumed model specification but urdf has been tested and can be easily supported*.  It is recommended that models defined for Reveal should be prefixed by a reveal label so as to eliminate any confusion for simulators between common models and reveal models.
+
+The data directory is optional and reserves a location to develop any source intended to generate scenario data using a principled approach rather than by acquiring data directly from simulation or by real-world experimentation.  To gather data from real-world experimental data or from simulation, a Reveal import utility is available.
+
+Reveal uses cmake to build scenarios on demand.  The CMakeLists.txt in the scenario directory primarily copies configurations into the build directory and directs the build system to relevant simulator interface directories.  
+
+The build directory is optional but is recommended as a means of testing the scenario.  Reveal automatically builds packages out of source, so it is advised to never build in the source directory.
+
+The contents of the simulator specific implementation will vary from simulator to simulator.  For the pendulum scenario, the gazebo directory contains the following files:
+```
+CMakeLists.txt  gazebo.world  manifest.xml  plugin.cpp  reveal.world
+```
+**CMakeLists.txt**, **reveal.world**, and **manifest.xml** are required while all other files will vary depending on implementation.
+
+## Analyzer Files
+
+
