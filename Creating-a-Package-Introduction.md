@@ -6,78 +6,73 @@ Reveal scenarios are encapsulated in individual *packages*.  A Reveal package co
 
 # Package Directory Structure
 
-A package is maintained in a directory structure relative to the REVEAL_PACKAGES_PATH [environment variable](Home#environmental-configuration) which in the following examples will be denoted as `<root package path>`.  Each package resides in its own subdirectory of the `<root package path>` and will be denoted as `<package directory>`.  The name of the `<package directory>` is trivial but must be unique and should be somewhat relevant to the scenario within.  Each package contains a `scenario` and an `analyzers` subdirectory.  The `scenario` subdirectory contains any models, controllers, simulator interfaces, and data generators supporting the package.  The `analyzers` subdirectory contains the set of analyzers defined for the package.
+A package is maintained in a directory structure relative to the REVEAL_PACKAGES_PATH [environment variable](Home#environmental-configuration) which in the following examples will be denoted as `<root-package-path>`.  Each package resides in its own subdirectory of the `<root-package-path>` and will be denoted as `<package-directory>`.  The name of the `<package-directory>` is trivial but must be unique and should be somewhat relevant to the scenario within.  Each package contains a `scenario` and an `analyzers` subdirectory.  The `scenario` subdirectory contains any models, controllers, simulator interfaces, and data generators supporting the package.  The `analyzers` subdirectory contains the set of analyzers defined for the package.
 
 In the file system frameworks presented below, directories are denoted with a trailing slash to more easily distinguish them from files.
 
 ### Basic Package Framework
 ```
-<root package path>/
-|-<package directory>/
+<root-package-path>/
+|-<package-directory>/
 |--scenario/
 |--analyzers/
 ```
 
-### Scenario Framework
+### Scenario Directory Framework
 ```
-<root package path>/
-|-<package directory>/
-|--scenario/
-|---CMakeLists.txt
-|---<agnostic controller implementations>
-|---<simulator interfaces>/
-|---models/
-|----sdf/
-|-----<sdf model definitions>
-|----urdf/
-|-----<urdf model definitions>
+scenario/
+|-CMakeLists.txt
+|-<agnostic-controller-implementations>
+|-<simulator-interfaces>/
+|-models/
+|--sdf/
+|---<sdf-model-definitions>
+|--urdf/
+|---<urdf-model-definitions>
 ```
 
-### Gazebo Interface Framework
+### Gazebo Simulator Interface Framework
+For a Gazebo supported package, the `<simulator-interfaces>` directory is named `gazebo`.  This directory contains...
 ```
-<root package path>/
-|-<package directory>/
-|--scenario/
-|---gazebo/
-|----CMakeLists.txt
-|----reveal.world
-|----gazebo.world <optional>
-|----manifest.xml
-|----<model plugin definitions>
+scenario/
+|-gazebo/
+|--CMakeLists.txt
+|--reveal.world
+|--gazebo.world
+|--manifest.xml
+|--<gazebo-model-plugins>
 ```
 
 ### Analyzer Framework
 ```
-<root package path>
-|-<package directory>/
-|--analyzers/
-|---<named directory>/
-|----CMakeLists.txt
-|----<analyzer implementation>
+analyzers/
+|-<named directory>/
+|-CMakeLists.txt
+|-<analyzer-implementation>
 ```
 
 ### Comprehensive Framework
 ```
-<root package path>
-|-<package directory>/
+<root-package-path>
+|-<package-directory>/
 |--scenario/
 |---CMakeLists.txt
-|---<controller implementations>
+|---<controller-implementations>
 |---gazebo/
 |----CMakeLists.txt
 |----reveal.world
-|----gazebo.world <optional>
+|----gazebo.world
 |----manifest.xml
-|----<model plugin definitions>
+|----<model-plugin-definitions>
 |---models/
 |----sdf/
-|-----<sdf model definitions>
+|-----<sdf-model-definitions>
 |----urdf/
-|-----<urdf model definitions>
+|-----<urdf-model-definitions>
 |--analyzers/
 |---<named directory>/
 |----CMakeLists.txt
-|----<analyzer implementation>
+|----<analyzer-implementation>
 ```
 
 Within a package directory, there are two folders, **scenario** and **analyzers**.  The scenario directory contains all the configuration files necessary to support running the scenario in simulation while the analyzers directory contains the analyzers defined for a given scenario.
