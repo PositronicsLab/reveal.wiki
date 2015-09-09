@@ -81,7 +81,6 @@ The partitioned skeletons from the above sections are consolodated here to give 
 |---gazebo/
 |----CMakeLists.txt
 |----reveal.world
-|----gazebo.world
 |----manifest.xml
 |----<model-plugin-definitions>
 |---models/
