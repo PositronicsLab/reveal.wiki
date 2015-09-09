@@ -8,9 +8,9 @@ Reveal scenarios are encapsulated in individual *packages*.  A Reveal package co
 
 A package is maintained in a directory structure relative to the REVEAL_PACKAGES_PATH [environment variable](Home#environmental-configuration) which in the following examples will be denoted as **<root package path>**.  Each package resides in its own subdirectory of the <root package path> and will be denoted as **<package directory>**.  Each package contains a **scenario** and an **analyzers** subdirectory.  The scenario subdirectory contains any models, controllers, simulator interfaces, and data generators supporting the package.  The analyzers subdirectory contains the set of analyzers defined for the package.
 
-In the file system skeletons presented below, directories are denoted with a trailing slash to more easily distinguish them from files.
+In the file system frameworks presented below, directories are denoted with a trailing slash to more easily distinguish them from files.
 
-## Basic Package Framework
+### Basic Package Framework
 ```
 <root package path>/
 |-<package directory>/
@@ -18,27 +18,63 @@ In the file system skeletons presented below, directories are denoted with a tra
 |--analyzers/
 ```
 
-
-
+### Scenario Framework
 ```
-<root package path>
-|-<package directory>
-|--scenario
+<root package path>/
+|-<package directory>/
+|--scenario/
 |---CMakeLists.txt
-|---<controller implementations>
-|---gazebo
+|---<agnostic controller implementations>
+|---<simulator interfaces>/
+|---models/
+|----sdf/
+|-----<sdf model definitions>
+|----urdf/
+|-----<urdf model definitions>
+```
+
+### Gazebo Interface Framework
+```
+<root package path>/
+|-<package directory>/
+|--scenario/
+|---gazebo/
 |----CMakeLists.txt
 |----reveal.world
 |----gazebo.world <optional>
 |----manifest.xml
 |----<model plugin definitions>
-|---models
-|----sdf
+```
+
+### Analyzer Framework
+<root package path>
+|-<package directory>/
+|--analyzers/
+|---<named directory>/
+|----CMakeLists.txt
+|----<analyzer implementation>
+
+
+### Comprehensive Framework
+```
+<root package path>
+|-<package directory>/
+|--scenario/
+|---CMakeLists.txt
+|---<controller implementations>
+|---gazebo/
+|----CMakeLists.txt
+|----reveal.world
+|----gazebo.world <optional>
+|----manifest.xml
+|----<model plugin definitions>
+|---models/
+|----sdf/
 |-----<sdf model definitions>
-|----urdf
+|----urdf/
 |-----<urdf model definitions>
-|--analyzers
-|---<named directory>
+|--analyzers/
+|---<named directory>/
 |----CMakeLists.txt
 |----<analyzer implementation>
 ```
