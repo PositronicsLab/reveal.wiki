@@ -420,7 +420,7 @@ cmake ..
 make
 ```
 
-If `libgz-plugin.so` is successfully built, execute the following commands from the build directory:
+If `libgz-plugin.so` is successfully built, execute the following commands from the build directory and the pendulum scenario should run in standalone Gazebo:
 ```
 export GAZEBO_MODEL_PATH=$PWD/models/sdf:$GAZEBO_MODEL_PATH
 export GAZEBO_PLUGIN_PATH=$PWD:$GAZEBO_PLUGIN_PATH

@@ -1,4 +1,5 @@
 The analyzer is defined so as to be simulator independent.
+
 ## Analyzer Implementation
 [Reference](https://github.com/PositronicsLab/reveal_packages/blob/master/pendulum/analyzers/pivot_angle/analyzer.cpp)
 ```
@@ -102,5 +103,22 @@ error_e analyze( Reveal::Core::solution_set_ptr input, Reveal::Core::analysis_pt
 //-----------------------------------------------------------------------------
 ```
 
-# Next
+## Analyzer CMake
+```
+cmake_minimum_required( VERSION 2.8.7 )
+project( reveal-analyzer-pendulum-pivot_angle )
+
+find_package( Reveal REQUIRED )
+include_directories( ${REVEAL_INCLUDE_DIRS} )
+link_directories( ${REVEAL_LIBRARY_DIRS} )
+
+set( LIBS 
+  ${REVEAL_LIBRARIES}
+) 
+
+add_library( analyzer "MODULE" analyzer.cpp )
+target_link_libraries( analyzer ${LIBS} )
+```
+
+## Next
 Continue with [Gathering Scenario Data for Import](Gathering-Scenario-Data-for-Import).
