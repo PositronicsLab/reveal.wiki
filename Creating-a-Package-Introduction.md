@@ -6,7 +6,7 @@ Reveal scenarios are encapsulated in individual *packages*.  A Reveal package co
 
 # Package Directory Structure
 
-A package is maintained in a directory structure relative to the REVEAL_PACKAGES_PATH [environment variable](Home#environmental-configuration) which in the following examples will be denoted as `<root package path>`.  Each package resides in its own subdirectory of the `<root package path>` and will be denoted as `<package directory>`.  Each package contains a `scenario` and an `analyzers` subdirectory.  The scenario subdirectory contains any models, controllers, simulator interfaces, and data generators supporting the package.  The analyzers subdirectory contains the set of analyzers defined for the package.
+A package is maintained in a directory structure relative to the REVEAL_PACKAGES_PATH [environment variable](Home#environmental-configuration) which in the following examples will be denoted as `<root package path>/`.  Each package resides in its own subdirectory of the `<root package path>/` and will be denoted as `<package directory>/`.  The name of the `<package directory>` is trivial but must be unique and should be somewhat relevant to the scenario within.  Each package contains a `scenario` and an `analyzers` subdirectory.  The scenario subdirectory contains any models, controllers, simulator interfaces, and data generators supporting the package.  The analyzers subdirectory contains the set of analyzers defined for the package.
 
 In the file system frameworks presented below, directories are denoted with a trailing slash to more easily distinguish them from files.
 
