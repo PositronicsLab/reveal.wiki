@@ -46,8 +46,8 @@ In the file system frameworks presented below, directories are denoted with a tr
 |----<model plugin definitions>
 ```
 
-```
 ### Analyzer Framework
+```
 <root package path>
 |-<package directory>/
 |--analyzers/
