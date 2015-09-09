@@ -10,7 +10,7 @@ analyzers/
 |--analyzer.cpp
 ```
 
-The 'name' of this analyzer is 'pivot_angle' based on the file structure.
+The name of this analyzer is 'pivot_angle' based on the file structure.
 
 ### Analyzer Implementation
 The following is the source code the [analyzer.cpp](https://github.com/PositronicsLab/reveal_packages/blob/master/pendulum/analyzers/pivot_angle/analyzer.cpp).

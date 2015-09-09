@@ -5,6 +5,30 @@ A controller is not strictly necessary for this scenario, but the simple pendulu
 
 For a complete reference to the following code refer to the [Pendulum Scenario](https://github.com/PositronicsLab/reveal_packages/tree/master/pendulum/scenario) in the Reveal Packages repository.
 
+### Package File Structure
+Following the prescription provided in the [Introduction](Creating-a-Package-Introduction), the pendulum package requires the following file structure:
+```
+<root-package-path>/
+|-pendulum/
+|--scenario/
+|---CMakeLists.txt
+|---controller.h
+|---models/
+|----sdf/
+|-----reveal_pendulum/
+|------model.config
+|------model.sdf
+|---gazebo/
+|----CMakeLists.txt
+|----gazebo.world
+|----reveal.world
+|----plugin.cpp
+|----manifest.xml
+|--analyzers/
+```
+
+After cloning the [Reveal Packages Repositiory](https://github.com/PositronicsLab/reveal_packages), navigate to the location to which it was cloned.  There you will see a directory titled `pendulum` which is the `<package-directory>` and the file structure will correspond with the above skeleton.
+
 ### Pendulum Model Definition
 The first step is to develop the scenario definition and models.  The following is an example sdf model definition for a frictionless pendulum.  This file is named `model.sdf` and is stored in the `models\sdf\reveal_pendulum` directory along with its associated `model.config` file.  
 
