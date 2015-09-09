@@ -1,16 +1,23 @@
-Data can be inserted into the Reveal database using two methods, import and direct insertion.  Direct insertion is only possible if the data generator itself is run on the database host system which is not always feasible.  Import allows data to be inserted into the database from a variety of sources given that the data is structured is the prescribed format.
+This topic continues the tutorial on building a package for the simple pendulum by describing the data generation, data export, and data import.  It will rely on the file system basis developed in the previous tutorials addressing the [Developing the Controller](Developing-a-Controller) and [Developing the Analyzer](Developing-the-Analyzer).  This topic will cover generating model scenario data from a standalone application, exporting that data into a Reveal compatible format, and then importing the data into the Reveal database.  In most instances model scenario data will need to be transferred to the database host and imported manually using the provided import utility.
 
-## Import/Export files
+Data can be generated from a number of sources.  Reveal provides an Export and Import framework to enable data to be gathered from any source and then ported into the Reveal database.  If the Reveal database resides on the system where data is being gathered, then the data can be directly inserted into the database using the Reveal data structures; however, this is only an option for systems with a full installation.  The Reveal Exporter and Importer use a combination of xml and flat files to maximize flexibility while minimizing complexity and file size.  Details of the xml schema are beyond the scope of this tutorial, but after running the data generator, the xml schema can be easily discerned and applied to a variety of data source.
 
+### Export/Import files
+The exporter and importer rely on a combination of four files to define the data for a scenario.  The data of interest for importing are the scenario definition, the analyzer definition, the trial data, and the model solution data.  These files must have the extensions `.scenario`, `.analyzer`, `.trials`, and `.solutions` respectively.  If these files are automatically produced by the exporter, they will have a unique identifier for the stem file name.  The unique identifier is used rather than the package name as it is possible to have multiple scenarios use the same package.  The scenario file is an xml based file that contains the definitions and references to the other files.  When running the importer and as long as all four files are available, the only file that needs to be provided to the importer is the scenario file.  The analyzer file is also an xml file and can be loaded through the importer without an accompanying scenario file, but it is not the recommended approach at this time.  The trials and solutions files are flat space separated files whose column structures are defined in the scenario file.
 
-## Data Generator Example
-The following example demonstrates generating data for Reveal from a principled approach using the export and import operations.  For a direct insert approach rfer to the implementation in the repository. 
+### Data Generator Example
+The following example demonstrates generating data for the pendulum package previously discussed using a principled approach and the provided exporter.  For the alternate direct insert approach refer to the implementation in the repository. 
 
-The data generator uses Ordinary Differential Equations (ODEs) to model the motion of a pendulum when acted on by only the force of gravity.  Integration of the ODEs is executed by the boost numerics odeint library.  The example in the repository supports usage of either the Runge-Kutta or Euler integrators; however, the following example will only present usage of the Runge-Kutta integrator.  
+The data generator uses Ordinary Differential Equations (ODEs) to model the motion of a pendulum when acted on by only the force of gravity.  Integration of the ODEs is executed by the boost numerics `odeint` library so it is required for this tutorial.  The example in the repository supports usage of either the Runge-Kutta or Euler integrators; however, the following example will only present usage of the Runge-Kutta integrator.  
 
-There has been a relatively recent increment of odeint versioning which regretably resulted in a significant change in the odeint interfaces.  The example in the repository supports either interface, but the following example will demonstrate only the version 2 interfaces.
+There has been a relatively recent increment of `odeint` versioning which regretably resulted in a significant change in the `odeint` interfaces.  The example in the repository supports both interfaces, but the following example will demonstrate only the version 2 interface.
+
+### Data Directory
+In the pendulum scenario directory stored in the repository, there is an additional [directory](https://github.com/PositronicsLab/reveal_packages/tree/master/pendulum/scenario/data) named `data` not covered in the previous tutorials.  This directory contains the data generator and the build script necessary to generate data.  Additionally, refer to the repository version of the parent scenario directory [CMakeLists.txt](https://github.com/PositronicsLab/reveal_packages/blob/master/pendulum/scenario/CMakeLists.txt) for additional requirements to successfully build and run the generator.
 
 ### ODE definition
+The ODEs and the integrator are defined in the `pendulum.h` file in the `data` directory.  These definitions are used by `odeint` to compute the changing state of the pendulum over a number of integrations.
+
 ```
 #include <vector>
 #include <boost/numeric/odeint.hpp>
@@ -57,6 +64,12 @@ public:
 ```
 
 ### Generator Implementation
+The `generator.cpp` file contains the actual simulator implementation for data generation.  The generator starts the pendulum rotated ninety degrees from equilibrium at rest with a start time of 0 seconds.  It then integrates the pendulum forward 10 seconds using a time step of 0.001 seconds.  Before each step, the simulator copies the current state of the pendulum into a trial and after each step it copies the current state into a solution.  It then writes the trial and solution to disk using the exporter.  However, before integration starts there are a number of preparation steps that occur to set up the simulator and the exporter.  The steps required for the simulator will be considered self explanatory through comments, but the exporter setup will be explained briefly and the complete code will be listed after for full reference.
+
+To initialize the exporter, a scenario definition, an analyzer definition, a trial prototype, and a solution prototype must be created.  The scenario and analyzer definitions are provided through the `define_scenario(...)` and `define_analyzer(...)` helper functions and are called during initialization.  The prototype solution is generated as the `initial_state` variable in the main function along with a trial instance.  These four files are then passing into the exporter through the `write(scenario, analyzer, solution, trial)` interface which allows the exporter to build the files which requires mapping the fields from the prototype trial and solution to the columns in their respective flat output files.  No data is actually written to the flat files yet, but the scenario and analyzer definitions will be written.
+
+Once the exporter has been mapped the fields and readied the files for export, each trial or solution record is written to file when the exporter `write( trial )` or `write( solution )` function is called.  The first call to write and before integration `initial_state` must be provided.  Once the integration has started, the trial and solution obejcts are written in sequence.
+
 ```
 #include "pendulum.h"
 
@@ -412,3 +425,34 @@ int main( void ) {
 
 //-----------------------------------------------------------------------------
 ```
+
+### Executing the Generator
+If the example provided in the repository is followed, the data generator will be built along side the other scenario libraries in the root of the `build` directory.  To execute this data generator, navigate to the build directory and execute the following command:
+```
+./data-generator
+```
+The generator will print state to the console each iteration and will produce the four data files in the same directory if it was successful.  If it failed, it should report an `ERROR` to the console.
+
+### Importing Data
+Before importing data into the database, please refer to the Review configuration documentation and in particular to [Environmental Configuration](https://github.com/PositronicsLab/reveal/wiki#environmental-configuration) and [Populating the Database](https://github.com/PositronicsLab/reveal/wiki#populating-the-database)
+
+Import can only be run on the Reveal database host machine with the backend database service running.  The environment must also be set up properly for the importer to communicate with the appropriate database.  Therefore, source the `setup.sh` file before executing the import.
+
+As mentioned above, the file stem was a randomly generated unique identifier, so this tutorial cannot explicitly describe the file names.  Instead, a comparable example will be used.
+
+After running the data-generator the scenario build directory contained the following files:
+```
+525e3080-c023-437b-a816-eb21cefa9b2e.analyzer   data
+525e3080-c023-437b-a816-eb21cefa9b2e.scenario   data-generator
+525e3080-c023-437b-a816-eb21cefa9b2e.solutions  gazebo
+525e3080-c023-437b-a816-eb21cefa9b2e.trials     libgz-plugin.so
+CMakeCache.txt                                  Makefile
+CMakeFiles                                      models
+cmake_install.cmake
+```
+
+To import the data after following the necessary configuration steps, run the following command:
+```
+reveal_db_import <path-to-build-directory> 525e3080-c023-437b-a816-eb21cefa9b2e.scenario
+```
+The importer will report the number of trials and solutions imported into the database.
