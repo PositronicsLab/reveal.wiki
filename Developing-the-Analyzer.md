@@ -1,7 +1,7 @@
 This continues the tutorial on building a package for the simple pendulum by describing the requirements for building the pendulum analyzer.  The previous topic described development of the [Reveal scenario and Controller](Developing-a-Controller).  The analyzer presented here is very simple and produces an analysis based on the difference in joint angle between the model solution and the client experimental solution.
 
 ### Analyzer Directory
-In the [Introduction](Creating-a-Package-Introduction) the general directory structure for the analyzer was described in the [Analyzer Framework](Creating-a-Package-Introduction#analyzer-framework) section.  The `<analyzer-directory>` for this analyzer is called `pivot_angle` and the `<analyzer-implementation>` is defined in `analyzer.cpp`.  Therefore, the `analyzers` directory for this example has the following file structure:
+In the [Analyzer Framework](Creating-a-Package-Introduction) section of the Introduction, the general directory structure for the analyzer was described and in the [Package File Structure](Developing-a-Controller#Package-File-Structure) section the prescribed structure for the pendulum package was introduced; however, details of the `analyzer` directory were omitted.  The following skeleton shows the additional files that appear in the `analyzers` subdirectory which will be covered in this topic:
 
 ```
 analyzers/
@@ -9,6 +9,8 @@ analyzers/
 |--CMakeLists.txt
 |--analyzer.cpp
 ```
+
+The 'name' of this analyzer is 'pivot_angle' based on the file structure.
 
 ### Analyzer Implementation
 The following is the source code the [analyzer.cpp](https://github.com/PositronicsLab/reveal_packages/blob/master/pendulum/analyzers/pivot_angle/analyzer.cpp).
