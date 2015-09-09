@@ -1,6 +1,6 @@
 The analyzer is defined so as to be simulator independent.
 
-## Analyzer Implementation
+### Analyzer Implementation
 [Reference](https://github.com/PositronicsLab/reveal_packages/blob/master/pendulum/analyzers/pivot_angle/analyzer.cpp)
 ```
 #include <stdio.h>
@@ -103,7 +103,7 @@ error_e analyze( Reveal::Core::solution_set_ptr input, Reveal::Core::analysis_pt
 //-----------------------------------------------------------------------------
 ```
 
-## Analyzer CMake
+### Analyzer CMake
 ```
 cmake_minimum_required( VERSION 2.8.7 )
 project( reveal-analyzer-pendulum-pivot_angle )
@@ -120,5 +120,16 @@ add_library( analyzer "MODULE" analyzer.cpp )
 target_link_libraries( analyzer ${LIBS} )
 ```
 
-## Next
+### Building the Analyzer
+Once all the above files are defined, create a build directory in the analyzer implementation directory then execute the following commands:
+
+```
+cd build
+cmake ..
+make
+```
+
+`libanalyzer.so` should be successfully built.  Unfortunately, there is currently no easy way to directly test the analyzer without running Reveal which will require several another steps.
+
+### Next
 Continue with [Gathering Scenario Data for Import](Gathering-Scenario-Data-for-Import).
