@@ -1,3 +1,7 @@
+### Previous
+[Developing the Analyzer](Developing-the-Analyzer)
+
+### Introduction
 This topic continues the tutorial on building a package for the simple pendulum by describing the data generation, data export, and data import.  It will rely on the file system basis developed in the previous tutorials addressing the [Developing the Controller](Developing-a-Controller) and [Developing the Analyzer](Developing-the-Analyzer).  This topic will cover generating model scenario data from a standalone application, exporting that data into a Reveal compatible format, and then importing the data into the Reveal database.  In most instances model scenario data will need to be transferred to the database host and imported manually using the provided import utility.
 
 Data can be generated from a number of sources.  Reveal provides an Export and Import framework to enable data to be gathered from any source and then ported into the Reveal database.  If the Reveal database resides on the system where data is being gathered, then the data can be directly inserted into the database using the Reveal data structures; however, this is only an option for systems with a full installation.  The Reveal Exporter and Importer use a combination of xml and flat files to maximize flexibility while minimizing complexity and file size.  Details of the xml schema are beyond the scope of this tutorial, but after running the data generator, the xml schema can be easily discerned and applied to a variety of data source.

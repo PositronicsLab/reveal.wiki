@@ -1,3 +1,7 @@
+### Previous
+[Developing a Controller](Developing-a-Controller)
+
+### Introduction
 This topic continues the tutorial on building a package for the simple pendulum by describing the requirements for building the pendulum analyzer.  The previous topic described development of the [Reveal scenario and Controller](Developing-a-Controller).  The analyzer presented here is very simple and produces an analysis based on the difference in joint angle between the model solution and the client experimental solution.
 
 ### Analyzer Directory

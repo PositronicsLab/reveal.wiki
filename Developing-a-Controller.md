@@ -1,4 +1,7 @@
-## The Scenario
+### Previous
+[Introduction to Creating a Package](Creating-a-Package-Introduction)
+
+### The Scenario
 This tutorial will describe developing Reveal scenario interfaced with Gazebo that simulates the dynamics of a simple pendulum acting solely under the influence of gravity.  The pendulum has a frictionless pivot, a massless rod and a massive bob.  The pendulum is started at an angle where the rod is orthogonal to the axis drawn between its equilibrium positions, *i.e.* if the pendulum was a clock the bob would start at 3 o'clock.  As the scenario evolves the pendulum should oscillate back and forth subject only to the force of gravity.  
 
 A controller is not strictly necessary for this scenario, but the simple pendulum does provide enough of a basis to fully describe the requirements and process necessary to create a Reveal scenario.  In the case of the controller, the control code will still read state and compute null controls to demonstrate data exchange across the Gazebo simulator-Reveal controller interface.
