@@ -1,10 +1,14 @@
-The following tutorial focuses on creating a new Reveal *package* or *scenario* with support for simulating the scenario in Gazebo.  The tutorial will describe the package structure as well as the processes of defining a scenario, implementing controllers and analyzers, and importing data into the Reveal database.
+### Introduction
 
-## Reveal Packages
+The following tutorial focuses on creating a new Reveal *package* or *scenario* with support for simulating the scenario in Gazebo.  The tutorial will describe the package structure as well as the processes of defining a scenario, implementing controllers and analyzers, and importing data into the Reveal database.  
+
+Before beginning this tutorial, familiarize yourself with the information describing [Reveal Installation and Configuration](Home).
+
+### Reveal Packages
 
 Reveal scenarios are encapsulated in individual *packages*.  A Reveal package consists of the scenario definition, a set of simulator agnostic controllers, simulator specific interfaces bridging the agnositic controllers, and a set of analyzers designed to objectively assess simulation performance for the associated scenario.  A scenario also requires a set of baseline model data to be used for comparative performance assessment.
 
-## Package Directory Structure
+### Package Directory Structure
 
 The following section will describe the directory structure of a package.  There are certain files and paths that are required for the package structure and others that are up to the package developer.  Locations that are required will be noted in detail.  In the file system frameworks presented below, vertical bars, *i.e.* `|`, denote a file or directory is a child of the parent listed at the top of skeleton, dashes, *i.e.* `-`, demark the level of nesting within a parent directory, directories will be denoted with a trailing slash, *i.e.* `/`, to more easily distinguish them from files, and angle brackets, *i.e.* `<some-label>` denotes a definable or predefined name for directories and a definable set of implementations for files depending on the context provided by its corresponding description.
 
@@ -94,5 +98,5 @@ The partitioned skeletons from the above sections are consolodated here to give 
 |----<analyzer-implementation>
 ```
 
-## Next
+### Next
 Continue with [Developing a Controller](Developing-a-Controller).
